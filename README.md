@@ -9,6 +9,21 @@ or with another branch
 npm install git+ssh://git@github.com:boehmi1988/random-reminders-shared.git#branch-name
 ```
 
+## Code changes
+
+Make your changes in the `src` folder and run
+
+```
+npm run build
+```
+
+then commit and push your changes.
+
+in your project you can then update to the latest version with
+
+```
+npm update
+```
 
 ## Usage
 ```

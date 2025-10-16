@@ -1,0 +1,19 @@
+import { z } from 'zod';
+import { _ } from 'svelte-i18n';
+import type { User as FirebaseUser } from 'firebase/auth';
+
+export const UserTypeSchema = z.object({
+    id: z.string().optional().nullable(),
+    email: z.email(),
+    name: z.string(),
+    subscription: z.enum(['free', 'premium']).default('free'),
+    utcOffset: z.number().int().default(0),
+    locale: z.string().default('en-US'),
+    pushNotificationToken: z.string().optional().nullable(),
+    createdAt: z.number().int().optional(),
+    firebaseUser: z.any().optional(),
+});
+
+export type User = z.infer<typeof UserTypeSchema> & {
+    firebaseUser?: FirebaseUser;
+};

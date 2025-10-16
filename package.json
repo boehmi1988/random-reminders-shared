@@ -1,0 +1,17 @@
+{
+  "name": "random-reminders-shared",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "firebase": "^11.10.0",
+    "svelte-i18n": "^4.0.1",
+    "zod": "^4.0.5"
+  }
+}

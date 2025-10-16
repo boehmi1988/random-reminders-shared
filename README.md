@@ -19,7 +19,13 @@ npm run build
 
 then commit and push your changes.
 
-in your project you can then update to the latest version with
+```
+git add .
+git commit -m "your commit message"
+git push
+```
+
+in your target project you can then update to the latest version with
 
 ```
 npm update random-reminders-shared

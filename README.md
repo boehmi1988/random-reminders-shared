@@ -1,12 +1,12 @@
 ## Installation
 ```
-npm install git+ssh://git@github.com:dein-name/random-reminders-shared.git
+npm install git+ssh://git@github.com:boehmi1988/random-reminders-shared.git
 ```
 
 or with another branch
 
 ```
-npm install git+ssh://git@github.com:dein-name/random-reminders-shared.git#branch-name
+npm install git+ssh://git@github.com:boehmi1988/random-reminders-shared.git#branch-name
 ```
 
 

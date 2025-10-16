@@ -22,7 +22,7 @@ then commit and push your changes.
 in your project you can then update to the latest version with
 
 ```
-npm update
+npm update random-reminders-shared
 ```
 
 ## Usage

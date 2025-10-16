@@ -23,6 +23,9 @@ export const ReminderTypeSchema = z.object({
     isActive: z.boolean(),
     notificationsScheduledAt: z.array(z.number().int()).optional().nullable().default([]),
     notificationScheduledAt: z.union([z.number().int(), z.date()]).optional().nullable(),
+    addedToScheduleAt: z.union([z.number().int(), z.date()]).optional().nullable(),
+    scheduleIndex: z.number().int().optional(),
+    scheduleNextReminders: z.boolean().optional(),
     errors: z.array(z.string()).optional(),
     userId: z.string().optional(),
 });
@@ -35,11 +38,11 @@ export const buildReminderSchema = () => {
     return ReminderTypeSchema.extend({
         title: z
             .string()
-            .min(3, {message: t('errors.min_length', {values: {n: 3}})}),
+            .min(3, { message: t('errors.min_length', { values: { n: 3 } }) }),
         items: z.array(z.string().min(3, {message: t('errors.min_length', {values: {n: 3}})})).optional(),
         weekdays: z
             .array(z.enum(REMINDER_WEEKDAYS))
-            .min(1, {message: t('errors.weekday.required')}),
+            .min(1, { message: t('errors.weekday.required') }),
         timeRange: z.object({
             from: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
                 message: t('errors.invalidTime'),
@@ -61,18 +64,3 @@ export const buildReminderSchema = () => {
         }
     );
 };
-
-export type BaseReminderField = {
-    id?: string,
-    label: keyof Reminder | string;
-    name?: string;
-    type?: 'text' | 'number' | 'password' | 'email';
-    error?: string;
-    placeholder?: string;
-};
-
-export type ReminderField<Type> = {
-    value: Type;
-    selectedColor?: [string, string];
-    handleBlur?: () => void;
-} & BaseReminderField;

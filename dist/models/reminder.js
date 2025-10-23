@@ -1,48 +1,51 @@
-import { z } from 'zod';
-import { _ } from 'svelte-i18n';
-import { get } from 'svelte/store';
-import { REMINDER_COLORS } from '../constants/colors';
-import { REMINDER_WEEKDAYS } from '../constants/weekdays';
-import { REMINDER_INTERVALS } from '../constants/intervals';
-export const ReminderTypeSchema = z.object({
-    id: z.string().optional().nullable(),
-    title: z.string(),
-    color: z.enum(REMINDER_COLORS),
-    isListType: z.boolean(),
-    items: z.array(z.string()).optional(),
-    interval: z.enum(REMINDER_INTERVALS),
-    timesPerInterval: z.number().int(),
-    weekdays: z.array(z.enum(REMINDER_WEEKDAYS)),
-    timeRange: z.object({
-        from: z.string(),
-        to: z.string(),
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.buildReminderSchema = exports.ReminderTypeSchema = void 0;
+const zod_1 = require("zod");
+const svelte_i18n_1 = require("svelte-i18n");
+const store_1 = require("svelte/store");
+const colors_1 = require("../constants/colors");
+const weekdays_1 = require("../constants/weekdays");
+const intervals_1 = require("../constants/intervals");
+exports.ReminderTypeSchema = zod_1.z.object({
+    id: zod_1.z.string().optional().nullable(),
+    title: zod_1.z.string(),
+    color: zod_1.z.enum(colors_1.REMINDER_COLORS),
+    isListType: zod_1.z.boolean(),
+    items: zod_1.z.array(zod_1.z.string()).optional(),
+    interval: zod_1.z.enum(intervals_1.REMINDER_INTERVALS),
+    timesPerInterval: zod_1.z.number().int(),
+    weekdays: zod_1.z.array(zod_1.z.enum(weekdays_1.REMINDER_WEEKDAYS)),
+    timeRange: zod_1.z.object({
+        from: zod_1.z.string(),
+        to: zod_1.z.string(),
     }),
-    minTimeBetween: z.number().int(),
-    notes: z.string().optional(),
-    isActive: z.boolean(),
-    notificationsScheduledAt: z.array(z.number().int()).optional().nullable().default([]),
-    notificationScheduledAt: z.union([z.number().int(), z.date()]).optional().nullable(),
-    addedToScheduleAt: z.union([z.number().int(), z.date()]).optional().nullable(),
-    scheduleIndex: z.number().int().optional(),
-    scheduleNextReminders: z.boolean().optional(),
-    errors: z.array(z.string()).optional(),
-    userId: z.string().optional(),
+    minTimeBetween: zod_1.z.number().int(),
+    notes: zod_1.z.string().optional(),
+    isActive: zod_1.z.boolean(),
+    notificationsScheduledAt: zod_1.z.array(zod_1.z.number().int()).optional().nullable().default([]),
+    notificationScheduledAt: zod_1.z.union([zod_1.z.number().int(), zod_1.z.date()]).optional().nullable(),
+    addedToScheduleAt: zod_1.z.union([zod_1.z.number().int(), zod_1.z.date()]).optional().nullable(),
+    scheduleIndex: zod_1.z.number().int().optional(),
+    scheduleNextReminders: zod_1.z.boolean().optional(),
+    errors: zod_1.z.array(zod_1.z.string()).optional(),
+    userId: zod_1.z.string().optional(),
 });
-export const buildReminderSchema = () => {
-    const t = get(_);
-    return ReminderTypeSchema.extend({
-        title: z
+const buildReminderSchema = () => {
+    const t = (0, store_1.get)(svelte_i18n_1._);
+    return exports.ReminderTypeSchema.extend({
+        title: zod_1.z
             .string()
             .min(3, { message: t('errors.min_length', { values: { n: 3 } }) }),
-        items: z.array(z.string().min(3, { message: t('errors.min_length', { values: { n: 3 } }) })).optional(),
-        weekdays: z
-            .array(z.enum(REMINDER_WEEKDAYS))
+        items: zod_1.z.array(zod_1.z.string().min(3, { message: t('errors.min_length', { values: { n: 3 } }) })).optional(),
+        weekdays: zod_1.z
+            .array(zod_1.z.enum(weekdays_1.REMINDER_WEEKDAYS))
             .min(1, { message: t('errors.weekday.required') }),
-        timeRange: z.object({
-            from: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
+        timeRange: zod_1.z.object({
+            from: zod_1.z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
                 message: t('errors.invalidTime'),
             }),
-            to: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
+            to: zod_1.z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
                 message: t('errors.invalidTime'),
             }),
         }),
@@ -56,3 +59,4 @@ export const buildReminderSchema = () => {
         path: ['items'],
     });
 };
+exports.buildReminderSchema = buildReminderSchema;

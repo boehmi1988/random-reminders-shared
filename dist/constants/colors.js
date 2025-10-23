@@ -1,5 +1,8 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.cardReminderColors = exports.REMINDER_COLORS = void 0;
 // src/constants/colors.ts
-export const REMINDER_COLORS = {
+exports.REMINDER_COLORS = {
     red: 'red',
     orange: 'orange',
     yellow: 'yellow',
@@ -13,7 +16,7 @@ export const REMINDER_COLORS = {
     fuchsia: 'fuchsia',
     lime: 'lime',
 };
-export let cardReminderColors = {
+exports.cardReminderColors = {
     amber: {
         light: 'from-amber-100',
         hexLight: '#fef3c7',

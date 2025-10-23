@@ -14,6 +14,10 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+const svelte_i18n_1 = require("svelte-i18n");
+(0, svelte_i18n_1.init)({
+    fallbackLocale: 'en',
+});
 __exportStar(require("./models/reminder"), exports);
 __exportStar(require("./models/user"), exports);
 __exportStar(require("./constants/intervals"), exports);

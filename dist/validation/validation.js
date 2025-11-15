@@ -5,7 +5,7 @@ const reminder_1 = require("../models/reminder");
 const user_1 = require("../models/user");
 exports.Validation = {
     validateReminder: (data) => {
-        return (0, reminder_1.buildReminderSchema)().parse(data);
+        return reminder_1.ReminderTypeSchema.parse(data);
     },
     validateUser: (data) => {
         return (0, user_1.buildUserSchema)().parse(data);

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getMinutesPerInterval = exports.buildReminderSchema = exports.ReminderTypeSchema = void 0;
+exports.getMinutesPerInterval = exports.ReminderTypeSchema = void 0;
 const zod_1 = require("zod");
 const svelte_i18n_1 = require("svelte-i18n");
 const store_1 = require("svelte/store");
@@ -67,11 +67,6 @@ exports.ReminderTypeSchema = zod_1.z.object({
         getAverageMinutesBetweenNotifications,
     };
 });
-const buildReminderSchema = () => {
-    const t = (0, store_1.get)(svelte_i18n_1._);
-    return exports.ReminderTypeSchema;
-};
-exports.buildReminderSchema = buildReminderSchema;
 const getMinutesPerInterval = (interval) => {
     switch (interval) {
         case intervals_1.REMINDER_INTERVALS.daily:

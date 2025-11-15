@@ -1,12 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getAverageMinutesBetweenNotifications = exports.getMinutesPerInterval = exports.buildReminderSchema = exports.ReminderTypeSchema = void 0;
+exports.getMinutesPerInterval = exports.buildReminderSchema = exports.ReminderTypeSchema = void 0;
 const zod_1 = require("zod");
 const svelte_i18n_1 = require("svelte-i18n");
 const store_1 = require("svelte/store");
 const colors_1 = require("../constants/colors");
 const weekdays_1 = require("../constants/weekdays");
 const intervals_1 = require("../constants/intervals");
+const t = (0, store_1.get)(svelte_i18n_1._);
 exports.ReminderTypeSchema = zod_1.z.object({
     id: zod_1.z.string().optional().nullable(),
     title: zod_1.z.string(),
@@ -30,34 +31,45 @@ exports.ReminderTypeSchema = zod_1.z.object({
     scheduleNextReminders: zod_1.z.boolean().optional(),
     errors: zod_1.z.array(zod_1.z.string()).optional(),
     userId: zod_1.z.string().optional(),
+    getAverageMinutesBetweenNotifications: zod_1.z.function().output(zod_1.z.number().int()).optional(),
+}).extend({
+    title: zod_1.z
+        .string()
+        .min(3, { message: t('errors.min_length', { values: { n: 3 } }) }),
+    items: zod_1.z.array(zod_1.z.string().min(3, { message: t('errors.min_length', { values: { n: 3 } }) })).optional(),
+    weekdays: zod_1.z
+        .array(zod_1.z.enum(weekdays_1.REMINDER_WEEKDAYS))
+        .min(1, { message: t('errors.weekday.required') }),
+    timeRange: zod_1.z.object({
+        from: zod_1.z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
+            message: t('errors.invalidTime'),
+        }),
+        to: zod_1.z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
+            message: t('errors.invalidTime'),
+        }),
+    }),
+}).refine((data) => {
+    if (data.isListType) {
+        return Array.isArray(data.items) && data.items.length > 0;
+    }
+    return true;
+}, {
+    message: t('errors.items.required'),
+    path: ['items'],
+}).transform((data) => {
+    const getAverageMinutesBetweenNotifications = zod_1.z.function().implement(() => {
+        const intervalMinutes = (0, exports.getMinutesPerInterval)(data.interval);
+        const times = Math.max(1, data.timesPerInterval ?? 1);
+        return Math.floor(intervalMinutes / times);
+    });
+    return {
+        ...data,
+        getAverageMinutesBetweenNotifications,
+    };
 });
 const buildReminderSchema = () => {
     const t = (0, store_1.get)(svelte_i18n_1._);
-    return exports.ReminderTypeSchema.extend({
-        title: zod_1.z
-            .string()
-            .min(3, { message: t('errors.min_length', { values: { n: 3 } }) }),
-        items: zod_1.z.array(zod_1.z.string().min(3, { message: t('errors.min_length', { values: { n: 3 } }) })).optional(),
-        weekdays: zod_1.z
-            .array(zod_1.z.enum(weekdays_1.REMINDER_WEEKDAYS))
-            .min(1, { message: t('errors.weekday.required') }),
-        timeRange: zod_1.z.object({
-            from: zod_1.z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
-                message: t('errors.invalidTime'),
-            }),
-            to: zod_1.z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
-                message: t('errors.invalidTime'),
-            }),
-        }),
-    }).refine((data) => {
-        if (data.isListType) {
-            return Array.isArray(data.items) && data.items.length > 0;
-        }
-        return true;
-    }, {
-        message: t('errors.items.required'),
-        path: ['items'],
-    });
+    return exports.ReminderTypeSchema;
 };
 exports.buildReminderSchema = buildReminderSchema;
 const getMinutesPerInterval = (interval) => {
@@ -75,8 +87,3 @@ const getMinutesPerInterval = (interval) => {
     }
 };
 exports.getMinutesPerInterval = getMinutesPerInterval;
-const getAverageMinutesBetweenNotifications = (reminder) => {
-    const intervalMinutes = (0, exports.getMinutesPerInterval)(reminder.interval);
-    return Math.floor(intervalMinutes / reminder.timesPerInterval);
-};
-exports.getAverageMinutesBetweenNotifications = getAverageMinutesBetweenNotifications;

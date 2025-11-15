@@ -5,6 +5,8 @@ import { REMINDER_COLORS } from '../constants/colors';
 import { REMINDER_WEEKDAYS } from '../constants/weekdays';
 import { REMINDER_INTERVALS } from '../constants/intervals';
 
+const t = get(_);
+
 export const ReminderTypeSchema = z.object({
     id: z.string().optional().nullable(),
     title: z.string(),
@@ -28,41 +30,53 @@ export const ReminderTypeSchema = z.object({
     scheduleNextReminders: z.boolean().optional(),
     errors: z.array(z.string()).optional(),
     userId: z.string().optional(),
+    getAverageMinutesBetweenNotifications: z.function().output(z.number().int()).optional(),
+}).extend({
+    title: z
+        .string()
+        .min(3, {message: t('errors.min_length', {values: {n: 3}})}),
+    items: z.array(z.string().min(3, {message: t('errors.min_length', {values: {n: 3}})})).optional(),
+    weekdays: z
+        .array(z.enum(REMINDER_WEEKDAYS))
+        .min(1, {message: t('errors.weekday.required')}),
+    timeRange: z.object({
+        from: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
+            message: t('errors.invalidTime'),
+        }),
+        to: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
+            message: t('errors.invalidTime'),
+        }),
+    }),
+}).refine(
+    (data) => {
+        if (data.isListType) {
+            return Array.isArray(data.items) && data.items.length > 0;
+        }
+        return true;
+    },
+    {
+        message: t('errors.items.required'),
+        path: ['items'],
+    }
+).transform((data) => {
+    const getAverageMinutesBetweenNotifications = z.function().implement(() => {
+        const intervalMinutes = getMinutesPerInterval(data.interval);
+        const times = Math.max(1, data.timesPerInterval ?? 1);
+        return Math.floor(intervalMinutes / times);
+    });
+
+    return {
+        ...data,
+        getAverageMinutesBetweenNotifications,
+    };
 });
 
-export type Reminder = z.infer<typeof ReminderTypeSchema>;
+export type Reminder = z.output<typeof ReminderTypeSchema>;
 
 export const buildReminderSchema = () => {
     const t = get(_);
 
-    return ReminderTypeSchema.extend({
-        title: z
-            .string()
-            .min(3, {message: t('errors.min_length', {values: {n: 3}})}),
-        items: z.array(z.string().min(3, {message: t('errors.min_length', {values: {n: 3}})})).optional(),
-        weekdays: z
-            .array(z.enum(REMINDER_WEEKDAYS))
-            .min(1, {message: t('errors.weekday.required')}),
-        timeRange: z.object({
-            from: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
-                message: t('errors.invalidTime'),
-            }),
-            to: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
-                message: t('errors.invalidTime'),
-            }),
-        }),
-    }).refine(
-        (data) => {
-            if (data.isListType) {
-                return Array.isArray(data.items) && data.items.length > 0;
-            }
-            return true;
-        },
-        {
-            message: t('errors.items.required'),
-            path: ['items'],
-        }
-    );
+    return ReminderTypeSchema
 };
 
 export const getMinutesPerInterval = (interval: string) => {
@@ -78,10 +92,4 @@ export const getMinutesPerInterval = (interval: string) => {
         default:
             throw new Error(`Unknown interval: ${interval}`);
     }
-}
-
-export const getAverageMinutesBetweenNotifications = (reminder: Reminder) =>
-{
-    const intervalMinutes = getMinutesPerInterval(reminder.interval);
-    return Math.floor(intervalMinutes / reminder.timesPerInterval);
 }

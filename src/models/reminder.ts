@@ -28,10 +28,6 @@ export const ReminderTypeSchema = z.object({
     scheduleNextReminders: z.boolean().optional(),
     errors: z.array(z.string()).optional(),
     userId: z.string().optional(),
-    getAverageMinutesBetweenNotifications(): number {
-        const intervalMinutes = getMinutesPerInterval(this.interval);
-        return Math.floor(intervalMinutes / this.timesPerInterval);
-    }
 });
 
 export type Reminder = z.infer<typeof ReminderTypeSchema>;
@@ -39,7 +35,7 @@ export type Reminder = z.infer<typeof ReminderTypeSchema>;
 export const buildReminderSchema = () => {
     const t = get(_);
 
-    return ReminderTypeSchema.extend({
+    const base = ReminderTypeSchema.extend({
         title: z
             .string()
             .min(3, {message: t('errors.min_length', {values: {n: 3}})}),
@@ -67,6 +63,16 @@ export const buildReminderSchema = () => {
             path: ['items'],
         }
     );
+
+    return base.transform((data) => ({
+        ...data,
+        getAverageMinutesBetweenNotifications() {
+            const intervalMinutes = getMinutesPerInterval(data.interval);
+            // guard gegen 0 oder negative Werte
+            const times = Math.max(1, data.timesPerInterval ?? 1);
+            return Math.floor(intervalMinutes / times);
+        },
+    }));
 };
 
 export const getMinutesPerInterval = (interval: string) => {

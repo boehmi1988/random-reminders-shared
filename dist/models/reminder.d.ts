@@ -100,3 +100,5 @@ export declare const buildReminderSchema: () => z.ZodObject<{
         to: z.ZodString;
     }, z.core.$strip>;
 }, z.core.$strip>;
+export declare const getMinutesPerInterval: (interval: string) => number;
+export declare const getAverageMinutesBetweenNotifications: (reminder: Reminder) => number;

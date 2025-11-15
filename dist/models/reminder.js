@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.buildReminderSchema = exports.ReminderTypeSchema = void 0;
+exports.getAverageMinutesBetweenNotifications = exports.getMinutesPerInterval = exports.buildReminderSchema = exports.ReminderTypeSchema = void 0;
 const zod_1 = require("zod");
 const svelte_i18n_1 = require("svelte-i18n");
 const store_1 = require("svelte/store");
@@ -60,3 +60,23 @@ const buildReminderSchema = () => {
     });
 };
 exports.buildReminderSchema = buildReminderSchema;
+const getMinutesPerInterval = (interval) => {
+    switch (interval) {
+        case intervals_1.REMINDER_INTERVALS.daily:
+            return 24 * 60;
+        case intervals_1.REMINDER_INTERVALS.weekly:
+            return 7 * 24 * 60;
+        case intervals_1.REMINDER_INTERVALS.monthly:
+            return 30 * 24 * 60;
+        case intervals_1.REMINDER_INTERVALS.yearly:
+            return 365 * 24 * 60;
+        default:
+            throw new Error(`Unknown interval: ${interval}`);
+    }
+};
+exports.getMinutesPerInterval = getMinutesPerInterval;
+const getAverageMinutesBetweenNotifications = (reminder) => {
+    const intervalMinutes = (0, exports.getMinutesPerInterval)(reminder.interval);
+    return Math.floor(intervalMinutes / reminder.timesPerInterval);
+};
+exports.getAverageMinutesBetweenNotifications = getAverageMinutesBetweenNotifications;

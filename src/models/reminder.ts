@@ -73,12 +73,6 @@ export const ReminderTypeSchema = z.object({
 
 export type Reminder = z.output<typeof ReminderTypeSchema>;
 
-export const buildReminderSchema = () => {
-    const t = get(_);
-
-    return ReminderTypeSchema
-};
-
 export const getMinutesPerInterval = (interval: string) => {
     switch (interval) {
         case REMINDER_INTERVALS.daily:

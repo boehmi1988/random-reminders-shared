@@ -4,6 +4,7 @@ import { get } from 'svelte/store';
 import { REMINDER_COLORS } from '../constants/colors';
 import { REMINDER_WEEKDAYS } from '../constants/weekdays';
 import { REMINDER_INTERVALS } from '../constants/intervals';
+import { User } from './user';
 
 const t = get(_);
 
@@ -76,7 +77,105 @@ export const getMinutesPerInterval = (interval: string) => {
     }
 }
 
-export const getAverageMinutesBetweenNotifications = (reminder: Partial<Reminder>) => {
-    const intervalMinutes = getMinutesPerInterval(reminder.interval);
-    return Math.floor(intervalMinutes / reminder.timesPerInterval);
+export const getAverageMinutesBetweenNotifications = (reminder: Partial<Reminder>, user: Partial<User>, skipToday: boolean) => {
+    const currentTimestamp = Math.floor(Date.now() / 1000);
+    const userLocalTimestamp = currentTimestamp + user.utcOffset * 60; // Adjust current timestamp to user's local time
+    const userLocalDate = new Date(userLocalTimestamp * 1000);
+
+    const candidateDaysInInterval = getCandidateDaysInInterval(reminder, user, skipToday);
+
+    if (candidateDaysInInterval.length === 0) {
+        throw new Error('No candidate days in interval for reminder, cannot calculate average minutes between notifications.');
+    }
+
+    const [fromH, fromM] = reminder.timeRange.from.split(':').map(Number);
+    const [toH, toM] = reminder.timeRange.to.split(':').map(Number);
+    const toMinutes = toH * 60 + toM;
+    const fromMinutes = fromH * 60 + fromM;
+    const availableMinutesPerDay = toMinutes - fromMinutes;
+    const nowMinutes = userLocalDate.getHours() * 60 + userLocalDate.getMinutes();
+    const minimumMinutesLeftToday = 5;
+    const nextCandidateDay = candidateDaysInInterval[0];
+    const nextCandidateDayIsToday = nextCandidateDay.toDateString() === userLocalDate.toDateString();
+    let canBeScheduledToday = false;
+
+    if (nextCandidateDayIsToday) {
+        if (nowMinutes < fromMinutes || (fromMinutes <= nowMinutes && nowMinutes <= toMinutes - minimumMinutesLeftToday)) {
+            console.log('Scheduling can happen today', nowMinutes, fromMinutes, toMinutes, user.utcOffset);
+            canBeScheduledToday = true;
+        }
+    }
+
+    let numberOfCandidateDaysInInterval = candidateDaysInInterval.length;
+
+    // for daily interval, if we can schedule today, we want to schedule for today and the next allowed day
+    // but need to guarantee the exact number of reminders per day - not total number spread over 2 days
+    if (canBeScheduledToday && reminder.interval == 'daily') {
+        numberOfCandidateDaysInInterval = 1;
+    }
+
+    const availableMinutesInInterval = numberOfCandidateDaysInInterval * availableMinutesPerDay;
+    return Math.floor(availableMinutesInInterval / (reminder.timesPerInterval));
+}
+
+function getCandidateDaysInInterval(reminder: Partial<Reminder>, user: Partial<User>, skipToday: boolean): Date[] {
+    // for daily interval, we also need to loop over next 8 days to find next allowed weekday as today might not be allowed or already over
+    const daysPerInterval = reminder.interval == 'daily' ? 7 : getNumDaysPerInterval(reminder.interval);
+    const candidateDays: Date[] = [];
+    const currentTimestamp = Math.floor(Date.now() / 1000);
+    const userLocalTimestamp = currentTimestamp + user.utcOffset * 60; // Adjust current timestamp to user's local time
+    const userLocalDate = new Date(userLocalTimestamp * 1000);
+    const toMinutes = reminder.timeRange.to.split(':').map(Number)[0] * 60 + reminder.timeRange.to.split(':').map(Number)[1];
+    const nowMinutes = userLocalDate.getHours() * 60 + userLocalDate.getMinutes();
+    let todayIsAllowed = false;
+
+    for (let i = 0; i < daysPerInterval + 1; i++) {
+        const candidateDay = new Date(userLocalDate);
+        candidateDay.setDate(userLocalDate.getDate() + i);
+        const candidateWeekday = candidateDay.toLocaleString('en-US', {weekday: 'short'}).toLowerCase();
+        // @ts-ignore
+        if (reminder.weekdays.includes(candidateWeekday)) {
+
+            const dayIsToday = candidateDay.toDateString() === userLocalDate.toDateString();
+
+            if (dayIsToday && skipToday)
+                continue;
+
+            if (!dayIsToday || (dayIsToday && nowMinutes < toMinutes)) {
+
+                if (dayIsToday)
+                    todayIsAllowed = true;
+
+                candidateDays.push(candidateDay);
+            }
+
+            if (reminder.interval == 'daily') {
+                // for daily interval, we only need the next allowed weekday
+                // if today is allowed we take 2 days, otherwise just 1
+                if ((todayIsAllowed && candidateDays.length == 2) || (!todayIsAllowed && candidateDays.length == 1)) {
+                    console.log('Found enough candidate days for daily interval, stopping search.', candidateDays.length);
+                    break;
+                }
+            }
+        }
+    }
+
+    console.log("candidateDays", candidateDays);
+
+    return candidateDays;
+}
+
+function getNumDaysPerInterval(interval: string): number {
+    switch (interval) {
+        case REMINDER_INTERVALS.daily:
+            return 1;
+        case REMINDER_INTERVALS.weekly:
+            return 7;
+        case REMINDER_INTERVALS.monthly:
+            return 30;
+        case REMINDER_INTERVALS.yearly:
+            return 365;
+        default:
+            throw new Error(`Unknown interval: ${interval}`);
+    }
 }

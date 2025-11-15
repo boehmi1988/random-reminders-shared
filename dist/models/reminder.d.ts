@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { User } from './user';
 export declare const ReminderTypeSchema: z.ZodObject<{
     id: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     color: z.ZodEnum<{
@@ -51,4 +52,4 @@ export declare const ReminderTypeSchema: z.ZodObject<{
 }, z.core.$strip>;
 export type Reminder = z.infer<typeof ReminderTypeSchema>;
 export declare const getMinutesPerInterval: (interval: string) => number;
-export declare const getAverageMinutesBetweenNotifications: (reminder: Partial<Reminder>) => number;
+export declare const getAverageMinutesBetweenNotifications: (reminder: Partial<Reminder>, user: Partial<User>, skipToday: boolean) => number;

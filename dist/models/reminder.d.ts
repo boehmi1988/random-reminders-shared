@@ -53,3 +53,4 @@ export declare const ReminderTypeSchema: z.ZodObject<{
 export type Reminder = z.infer<typeof ReminderTypeSchema>;
 export declare const getMinutesPerInterval: (interval: string) => number;
 export declare const getAverageMinutesBetweenNotifications: (reminder: Partial<Reminder>, user: Partial<User>, skipToday: boolean) => number;
+export declare const getCandidateDaysInInterval: (reminder: Partial<Reminder>, user: Partial<User>, skipToday: boolean) => Date[];

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getAverageMinutesBetweenNotifications = exports.getMinutesPerInterval = exports.ReminderTypeSchema = void 0;
+exports.getCandidateDaysInInterval = exports.getAverageMinutesBetweenNotifications = exports.getMinutesPerInterval = exports.ReminderTypeSchema = void 0;
 const zod_1 = require("zod");
 const svelte_i18n_1 = require("svelte-i18n");
 const store_1 = require("svelte/store");
@@ -75,7 +75,7 @@ const getAverageMinutesBetweenNotifications = (reminder, user, skipToday) => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
     const userLocalTimestamp = currentTimestamp + user.utcOffset * 60; // Adjust current timestamp to user's local time
     const userLocalDate = new Date(userLocalTimestamp * 1000);
-    const candidateDaysInInterval = getCandidateDaysInInterval(reminder, user, skipToday);
+    const candidateDaysInInterval = (0, exports.getCandidateDaysInInterval)(reminder, user, skipToday);
     if (candidateDaysInInterval.length === 0) {
         throw new Error('No candidate days in interval for reminder, cannot calculate average minutes between notifications.');
     }
@@ -105,7 +105,7 @@ const getAverageMinutesBetweenNotifications = (reminder, user, skipToday) => {
     return Math.floor(availableMinutesInInterval / (reminder.timesPerInterval));
 };
 exports.getAverageMinutesBetweenNotifications = getAverageMinutesBetweenNotifications;
-function getCandidateDaysInInterval(reminder, user, skipToday) {
+const getCandidateDaysInInterval = (reminder, user, skipToday) => {
     // for daily interval, we also need to loop over next 8 days to find next allowed weekday as today might not be allowed or already over
     const daysPerInterval = reminder.interval == 'daily' ? 7 : getNumDaysPerInterval(reminder.interval);
     const candidateDays = [];
@@ -141,7 +141,8 @@ function getCandidateDaysInInterval(reminder, user, skipToday) {
     }
     console.log("candidateDays", candidateDays);
     return candidateDays;
-}
+};
+exports.getCandidateDaysInInterval = getCandidateDaysInInterval;
 function getNumDaysPerInterval(interval) {
     switch (interval) {
         case intervals_1.REMINDER_INTERVALS.daily:

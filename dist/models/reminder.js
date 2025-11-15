@@ -105,7 +105,7 @@ const getAverageMinutesBetweenNotifications = (reminder, user, skipToday) => {
     return Math.floor(availableMinutesInInterval / (reminder.timesPerInterval));
 };
 exports.getAverageMinutesBetweenNotifications = getAverageMinutesBetweenNotifications;
-const getCandidateDaysInInterval = (reminder, user, skipToday) => {
+const getCandidateDaysInInterval = (reminder, user, skipToday = false) => {
     // for daily interval, we also need to loop over next 8 days to find next allowed weekday as today might not be allowed or already over
     const daysPerInterval = reminder.interval == 'daily' ? 7 : getNumDaysPerInterval(reminder.interval);
     const candidateDays = [];

@@ -23,6 +23,12 @@ in your target project you can then update to the latest version with
 npm update random-reminders-shared
 ```
 
+in frontend it seams you need to restart vite
+```
+npm run dev
+```
+
+
 ## Usage
 ```
 import { Reminder, buildReminderSchema } from 'random-reminders-shared';

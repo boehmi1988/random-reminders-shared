@@ -28,6 +28,10 @@ export const ReminderTypeSchema = z.object({
     scheduleNextReminders: z.boolean().optional(),
     errors: z.array(z.string()).optional(),
     userId: z.string().optional(),
+    getAverageMinutesBetweenNotifications(): number {
+        const intervalMinutes = getMinutesPerInterval(this.interval);
+        return Math.floor(intervalMinutes / this.timesPerInterval);
+    }
 });
 
 export type Reminder = z.infer<typeof ReminderTypeSchema>;
@@ -38,11 +42,11 @@ export const buildReminderSchema = () => {
     return ReminderTypeSchema.extend({
         title: z
             .string()
-            .min(3, { message: t('errors.min_length', { values: { n: 3 } }) }),
+            .min(3, {message: t('errors.min_length', {values: {n: 3}})}),
         items: z.array(z.string().min(3, {message: t('errors.min_length', {values: {n: 3}})})).optional(),
         weekdays: z
             .array(z.enum(REMINDER_WEEKDAYS))
-            .min(1, { message: t('errors.weekday.required') }),
+            .min(1, {message: t('errors.weekday.required')}),
         timeRange: z.object({
             from: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
                 message: t('errors.invalidTime'),
@@ -64,3 +68,18 @@ export const buildReminderSchema = () => {
         }
     );
 };
+
+export const getMinutesPerInterval = (interval: string) => {
+    switch (interval) {
+        case REMINDER_INTERVALS.daily:
+            return 24 * 60;
+        case REMINDER_INTERVALS.weekly:
+            return 7 * 24 * 60;
+        case REMINDER_INTERVALS.monthly:
+            return 30 * 24 * 60;
+        case REMINDER_INTERVALS.yearly:
+            return 365 * 24 * 60;
+        default:
+            throw new Error(`Unknown interval: ${interval}`);
+    }
+}

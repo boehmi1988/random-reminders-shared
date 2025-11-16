@@ -18,6 +18,7 @@ const svelte_i18n_1 = require("svelte-i18n");
 (0, svelte_i18n_1.init)({
     fallbackLocale: 'en',
 });
+__exportStar(require("./helpers/reminder"), exports);
 __exportStar(require("./models/reminder"), exports);
 __exportStar(require("./models/user"), exports);
 __exportStar(require("./constants/intervals"), exports);

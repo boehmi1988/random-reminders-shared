@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.remindersHaveDifferentTimings = exports.getCandidateDaysInInterval = exports.getAverageMinutesBetweenNotifications = exports.getMinTimeBetweenNotificationsLimit = exports.getMinutesPerInterval = void 0;
+exports.remindersHaveDifferentTimings = exports.getCandidateDaysInInterval = exports.getAverageMinutesBetweenNotifications = exports.getMinutesPerInterval = void 0;
 const intervals_1 = require("../constants/intervals");
 const getMinutesPerInterval = (interval) => {
     switch (interval) {
@@ -17,10 +17,6 @@ const getMinutesPerInterval = (interval) => {
     }
 };
 exports.getMinutesPerInterval = getMinutesPerInterval;
-const getMinTimeBetweenNotificationsLimit = (reminder, user) => {
-    return Math.ceil((0, exports.getAverageMinutesBetweenNotifications)(reminder, user, false) * 0.9 / 5) * 5;
-};
-exports.getMinTimeBetweenNotificationsLimit = getMinTimeBetweenNotificationsLimit;
 const getAverageMinutesBetweenNotifications = (reminder, user, skipToday) => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
     const userLocalTimestamp = currentTimestamp + user.utcOffset * 60; // Adjust current timestamp to user's local time

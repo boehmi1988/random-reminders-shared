@@ -17,6 +17,10 @@ export const getMinutesPerInterval = (interval: string) => {
     }
 }
 
+export const getMinTimeBetweenNotificationsLimit = (reminder: Partial<Reminder>, user: Partial<User>) => {
+    return Math.ceil(getAverageMinutesBetweenNotifications(reminder, user, false) * 0.9 / 5) * 5
+}
+
 export const getAverageMinutesBetweenNotifications = (reminder: Partial<Reminder>, user: Partial<User>, skipToday: boolean) => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
     const userLocalTimestamp = currentTimestamp + user.utcOffset * 60; // Adjust current timestamp to user's local time

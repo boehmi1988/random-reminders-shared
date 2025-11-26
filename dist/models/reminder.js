@@ -29,7 +29,7 @@ exports.ReminderTypeSchema = zod_1.z.object({
     addedToScheduleAt: zod_1.z.union([zod_1.z.number().int(), zod_1.z.date()]).optional().nullable(),
     scheduleIndex: zod_1.z.number().int().optional(),
     scheduleNextReminders: zod_1.z.boolean().optional(),
-    errors: zod_1.z.array(zod_1.z.string()).optional(),
+    errors: zod_1.z.array(zod_1.z.array(zod_1.z.string())).optional(),
     userId: zod_1.z.string().optional(),
 }).extend({
     title: zod_1.z

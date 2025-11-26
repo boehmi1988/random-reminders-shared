@@ -28,7 +28,7 @@ export const ReminderTypeSchema = z.object({
     addedToScheduleAt: z.union([z.number().int(), z.date()]).optional().nullable(),
     scheduleIndex: z.number().int().optional(),
     scheduleNextReminders: z.boolean().optional(),
-    errors: z.array(z.string()).optional(),
+    errors: z.array(z.array(z.string())).optional(),
     userId: z.string().optional(),
 }).extend({
     title: z

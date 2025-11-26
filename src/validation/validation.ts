@@ -2,7 +2,7 @@ import { Reminder, ReminderTypeSchema } from "../models/reminder";
 import { User, UserTypeSchema } from "../models/user";
 import { getAverageMinutesBetweenNotifications } from '../helpers/reminder';
 
-interface ValidationResult<T> {
+export interface ValidationResult<T> {
     value?: T;
     errors?: Record<string, string[]>;
 }

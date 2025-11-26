@@ -1,6 +1,6 @@
 import { Reminder } from "../models/reminder";
 import { User } from "../models/user";
-interface ValidationResult<T> {
+export interface ValidationResult<T> {
     value?: T;
     errors?: Record<string, string[]>;
 }
@@ -10,4 +10,3 @@ export declare const Validation: {
     getReminderRepetitionsUpperLimit: (reminder: Partial<Reminder>) => number;
     getReminderMinTimeBetweenUpperLimit: (reminder: Partial<Reminder>, user: Partial<User>) => number;
 };
-export {};

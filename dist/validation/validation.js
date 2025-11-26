@@ -5,11 +5,33 @@ const reminder_1 = require("../models/reminder");
 const user_1 = require("../models/user");
 const reminder_2 = require("../helpers/reminder");
 exports.Validation = {
-    validateReminder: (data) => {
-        return reminder_1.ReminderTypeSchema.parse(data);
+    validateReminder(data) {
+        try {
+            const parsed = reminder_1.ReminderTypeSchema.parse(data);
+            return { value: parsed };
+        }
+        catch (err) {
+            // ZodError hat flatten()
+            if (typeof err?.flatten === "function") {
+                const flattened = err.flatten();
+                return { errors: flattened.fieldErrors };
+            }
+            // Fallback, falls etwas Unerwartetes passiert
+            return { errors: { _root: ["Unknown validation error"] } };
+        }
     },
-    validateUser: (data) => {
-        return (0, user_1.buildUserSchema)().parse(data);
+    validateUser(data) {
+        try {
+            const parsed = user_1.UserTypeSchema.parse(data);
+            return { value: parsed };
+        }
+        catch (err) {
+            if (typeof err?.flatten === "function") {
+                const flattened = err.flatten();
+                return { errors: flattened.fieldErrors };
+            }
+            return { errors: { _root: ["Unknown validation error"] } };
+        }
     },
     getReminderRepetitionsUpperLimit: (reminder) => {
         return 24;

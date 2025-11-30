@@ -8,5 +8,5 @@ export declare const Validation: {
     validateReminder(data: unknown): ValidationResult<Reminder>;
     validateUser(data: unknown): ValidationResult<User>;
     getReminderRepetitionsUpperLimit: (reminder: Partial<Reminder>) => number;
-    getReminderMinTimeBetweenUpperLimit: (reminder: Partial<Reminder>, user: Partial<User>) => number;
+    getReminderMinTimeBetweenUpperLimit: (reminder: Partial<Reminder>, utcOffsetHours: number) => number;
 };

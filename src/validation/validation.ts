@@ -45,6 +45,11 @@ export const Validation = {
 
     getReminderMinTimeBetweenUpperLimit: (reminder: Partial<Reminder>, utcOffsetHours: number) => {
         // 90% of average minutes between notifications, rounded to next full 5
-        return Math.ceil(getAverageMinutesBetweenNotifications(reminder, utcOffsetHours, false) * 0.9 / 5) * 5
+        try {
+            return Math.ceil(getAverageMinutesBetweenNotifications(reminder, utcOffsetHours, false) * 0.9 / 5) * 5
+        } catch (error) {
+            // If we cannot calculate average minutes, return a safe default
+            return 60; // 1 hour
+        }
     }
 }

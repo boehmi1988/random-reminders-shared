@@ -36,10 +36,10 @@ exports.Validation = {
     getReminderRepetitionsUpperLimit: (reminder) => {
         return 24;
     },
-    getReminderMinTimeBetweenUpperLimit: (reminder, utcOffsetHours) => {
+    getReminderMinTimeBetweenUpperLimit: (reminder, utcOffsetMinutes) => {
         // 90% of average minutes between notifications, rounded to next full 5
         try {
-            return Math.ceil((0, reminder_2.getAverageMinutesBetweenNotifications)(reminder, utcOffsetHours, false) * 0.9 / 5) * 5;
+            return Math.ceil((0, reminder_2.getAverageMinutesBetweenNotifications)(reminder, utcOffsetMinutes, false) * 0.9 / 5) * 5;
         }
         catch (error) {
             // If we cannot calculate average minutes, return a safe default

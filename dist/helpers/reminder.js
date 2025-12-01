@@ -17,11 +17,11 @@ const getMinutesPerInterval = (interval) => {
     }
 };
 exports.getMinutesPerInterval = getMinutesPerInterval;
-const getAverageMinutesBetweenNotifications = (reminder, utcOffsetHours, skipToday) => {
+const getAverageMinutesBetweenNotifications = (reminder, utcOffsetMinutes, skipToday) => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
-    const userLocalTimestamp = currentTimestamp + utcOffsetHours * 60; // Adjust current timestamp to user's local time
+    const userLocalTimestamp = currentTimestamp + utcOffsetMinutes * 60; // Adjust current timestamp to user's local time
     const userLocalDate = new Date(userLocalTimestamp * 1000);
-    const candidateDaysInInterval = (0, exports.getCandidateDaysInInterval)(reminder, utcOffsetHours, skipToday);
+    const candidateDaysInInterval = (0, exports.getCandidateDaysInInterval)(reminder, utcOffsetMinutes, skipToday);
     if (candidateDaysInInterval.length === 0) {
         throw new Error('No candidate days in interval for reminder, cannot calculate average minutes between notifications.');
     }
@@ -37,7 +37,7 @@ const getAverageMinutesBetweenNotifications = (reminder, utcOffsetHours, skipTod
     let canBeScheduledToday = false;
     if (nextCandidateDayIsToday) {
         if (nowMinutes < fromMinutes || (fromMinutes <= nowMinutes && nowMinutes <= toMinutes - minimumMinutesLeftToday)) {
-            console.log('Scheduling can happen today', nowMinutes, fromMinutes, toMinutes, utcOffsetHours);
+            console.log('Scheduling can happen today', nowMinutes, fromMinutes, toMinutes, utcOffsetMinutes);
             canBeScheduledToday = true;
         }
     }
@@ -51,12 +51,12 @@ const getAverageMinutesBetweenNotifications = (reminder, utcOffsetHours, skipTod
     return Math.floor(availableMinutesInInterval / (reminder.timesPerInterval));
 };
 exports.getAverageMinutesBetweenNotifications = getAverageMinutesBetweenNotifications;
-const getCandidateDaysInInterval = (reminder, utcOffsetHours, skipToday = false) => {
+const getCandidateDaysInInterval = (reminder, utcOffsetMinutes, skipToday = false) => {
     // for daily interval, we also need to loop over next 8 days to find next allowed weekday as today might not be allowed or already over
     const daysPerInterval = reminder.interval == 'daily' ? 7 : getNumDaysPerInterval(reminder.interval);
     const candidateDays = [];
     const currentTimestamp = Math.floor(Date.now() / 1000);
-    const userLocalTimestamp = currentTimestamp + utcOffsetHours * 60; // Adjust current timestamp to user's local time
+    const userLocalTimestamp = currentTimestamp + utcOffsetMinutes * 60; // Adjust current timestamp to user's local time
     const userLocalDate = new Date(userLocalTimestamp * 1000);
     const toMinutes = reminder.timeRange.to.split(':').map(Number)[0] * 60 + reminder.timeRange.to.split(':').map(Number)[1];
     const nowMinutes = userLocalDate.getHours() * 60 + userLocalDate.getMinutes();

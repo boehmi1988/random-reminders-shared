@@ -24,13 +24,8 @@ exports.ReminderTypeSchema = zod_1.z.object({
     minTimeBetween: zod_1.z.number().int(),
     notes: zod_1.z.string().optional(),
     isActive: zod_1.z.boolean(),
-    notificationsScheduledAt: zod_1.z.array(zod_1.z.number().int()).optional().nullable().default([]),
-    notificationScheduledAt: zod_1.z.union([zod_1.z.number().int(), zod_1.z.date()]).optional().nullable(),
-    addedToScheduleAt: zod_1.z.union([zod_1.z.number().int(), zod_1.z.date()]).optional().nullable(),
-    scheduleIndex: zod_1.z.number().int().optional(),
-    scheduleNextReminders: zod_1.z.boolean().optional(),
     errors: zod_1.z.array(zod_1.z.array(zod_1.z.string())).optional(),
-    userId: zod_1.z.string().optional(),
+    notificationsScheduledAt: zod_1.z.array(zod_1.z.number().int()).optional().nullable().default([]),
 }).extend({
     title: zod_1.z
         .string()

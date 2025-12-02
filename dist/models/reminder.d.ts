@@ -26,13 +26,8 @@ export declare const ReminderTypeSchema: z.ZodObject<{
     minTimeBetween: z.ZodNumber;
     notes: z.ZodOptional<z.ZodString>;
     isActive: z.ZodBoolean;
-    notificationsScheduledAt: z.ZodDefault<z.ZodNullable<z.ZodOptional<z.ZodArray<z.ZodNumber>>>>;
-    notificationScheduledAt: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodNumber, z.ZodDate]>>>;
-    addedToScheduleAt: z.ZodNullable<z.ZodOptional<z.ZodUnion<readonly [z.ZodNumber, z.ZodDate]>>>;
-    scheduleIndex: z.ZodOptional<z.ZodNumber>;
-    scheduleNextReminders: z.ZodOptional<z.ZodBoolean>;
     errors: z.ZodOptional<z.ZodArray<z.ZodArray<z.ZodString>>>;
-    userId: z.ZodOptional<z.ZodString>;
+    notificationsScheduledAt: z.ZodDefault<z.ZodNullable<z.ZodOptional<z.ZodArray<z.ZodNumber>>>>;
     title: z.ZodString;
     items: z.ZodOptional<z.ZodArray<z.ZodString>>;
     weekdays: z.ZodArray<z.ZodEnum<{

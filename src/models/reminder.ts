@@ -23,7 +23,7 @@ export const ReminderTypeSchema = z.object({
     minTimeBetween: z.number().int(),
     notes: z.string().optional(),
     isActive: z.boolean(),
-    notificationsScheduledAt: z.array(z.union([z.number().int(), z.date()])).optional().nullable().default([]),
+    notificationsScheduledAt: z.array(z.number().int()).optional().nullable().default([]),
     notificationScheduledAt: z.union([z.number().int(), z.date()]).optional().nullable(),
     addedToScheduleAt: z.union([z.number().int(), z.date()]).optional().nullable(),
     scheduleIndex: z.number().int().optional(),

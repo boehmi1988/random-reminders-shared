@@ -11,7 +11,7 @@ export declare const UserTypeSchema: z.ZodObject<{
     utcOffset: z.ZodDefault<z.ZodNumber>;
     locale: z.ZodDefault<z.ZodString>;
     pushNotificationToken: z.ZodNullable<z.ZodOptional<z.ZodString>>;
-    createdAt: z.ZodOptional<z.ZodNumber>;
+    createdAt: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
     firebaseUser: z.ZodOptional<z.ZodAny>;
     errors: z.ZodOptional<z.ZodArray<z.ZodString>>;
 }, z.core.$strip>;
@@ -29,7 +29,7 @@ export declare const buildUserSchema: () => z.ZodObject<{
     utcOffset: z.ZodDefault<z.ZodNumber>;
     locale: z.ZodDefault<z.ZodString>;
     pushNotificationToken: z.ZodNullable<z.ZodOptional<z.ZodString>>;
-    createdAt: z.ZodOptional<z.ZodNumber>;
+    createdAt: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
     firebaseUser: z.ZodOptional<z.ZodAny>;
     errors: z.ZodOptional<z.ZodArray<z.ZodString>>;
 }, z.core.$strip>;

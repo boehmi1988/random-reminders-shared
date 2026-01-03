@@ -9,6 +9,16 @@ or with another branch
 npm install git+ssh://git@github.com:boehmi1988/random-reminders-shared.git#branch-name
 ```
 
+svelte-i18n initialization must be done in your target project like this:
+```
+import { init } from 'svelte-i18n';
+
+init({
+    fallbackLocale: 'xx',
+    initialLocale: 'xx',
+});
+```
+
 ## Code changes
 
 Make your changes in the `src` folder and run

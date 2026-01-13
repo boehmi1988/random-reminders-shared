@@ -10,6 +10,7 @@ const intervals_1 = require("../constants/intervals");
 const t = (0, store_1.get)(svelte_i18n_1._);
 exports.ReminderTypeSchema = zod_1.z.object({
     id: zod_1.z.string().optional().nullable(),
+    icon: zod_1.z.string().min(1).max(1).optional().nullable(),
     title: zod_1.z.string(),
     color: zod_1.z.enum(colors_1.REMINDER_COLORS),
     isListType: zod_1.z.boolean(),

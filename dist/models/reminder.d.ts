@@ -1,6 +1,7 @@
 import { z } from 'zod';
 export declare const ReminderTypeSchema: z.ZodObject<{
     id: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    icon: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     color: z.ZodEnum<{
         readonly red: "red";
         readonly orange: "orange";

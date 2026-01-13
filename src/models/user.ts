@@ -11,7 +11,7 @@ export const UserTypeSchema = z.object({
     utcOffset: z.number().int().default(0),
     locale: z.string().default('en-US'),
     pushNotificationToken: z.string().optional().nullable(),
-    createdAt: z.number().int().optional(),
+    createdAt: z.number().int().optional().default(Date.now()),
     firebaseUser: z.any().optional(),
     errors: z.array(z.string()).optional(),
 });

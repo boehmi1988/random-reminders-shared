@@ -12,7 +12,7 @@ exports.UserTypeSchema = zod_1.z.object({
     utcOffset: zod_1.z.number().int().default(0),
     locale: zod_1.z.string().default('en-US'),
     pushNotificationToken: zod_1.z.string().optional().nullable(),
-    createdAt: zod_1.z.number().int().optional(),
+    createdAt: zod_1.z.number().int().optional().default(Date.now()),
     firebaseUser: zod_1.z.any().optional(),
     errors: zod_1.z.array(zod_1.z.string()).optional(),
 });

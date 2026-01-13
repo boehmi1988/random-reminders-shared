@@ -9,6 +9,7 @@ const t = get(_);
 
 export const ReminderTypeSchema = z.object({
     id: z.string().optional().nullable(),
+    icon: z.string().min(1).max(1).optional().nullable(),
     title: z.string(),
     color: z.enum(REMINDER_COLORS),
     isListType: z.boolean(),

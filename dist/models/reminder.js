@@ -2,12 +2,9 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ReminderTypeSchema = void 0;
 const zod_1 = require("zod");
-const svelte_i18n_1 = require("svelte-i18n");
-const store_1 = require("svelte/store");
 const colors_1 = require("../constants/colors");
 const weekdays_1 = require("../constants/weekdays");
 const intervals_1 = require("../constants/intervals");
-const t = (0, store_1.get)(svelte_i18n_1._);
 exports.ReminderTypeSchema = zod_1.z.object({
     id: zod_1.z.string().optional().nullable(),
     icon: zod_1.z.string().min(1).max(1).optional().nullable(),
@@ -30,17 +27,17 @@ exports.ReminderTypeSchema = zod_1.z.object({
 }).extend({
     title: zod_1.z
         .string()
-        .min(3, { message: t('errors.reminder.min_length', { values: { n: 3 } }) }),
-    items: zod_1.z.array(zod_1.z.string().min(3, { message: t('errors.reminder.min_length', { values: { n: 3 } }) })).optional(),
+        .min(3, { message: 'errors.reminder.min_length,3' }),
+    items: zod_1.z.array(zod_1.z.string().min(3, { message: 'errors.reminder.min_length,3' })).optional(),
     weekdays: zod_1.z
         .array(zod_1.z.enum(weekdays_1.REMINDER_WEEKDAYS))
-        .min(1, { message: t('errors.reminder.weekday.required') }),
+        .min(1, 'errors.reminder.weekdays.required'),
     timeRange: zod_1.z.object({
         from: zod_1.z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
-            message: t('errors.reminder.invalidTime'),
+            message: 'errors.reminder.invalidTime',
         }),
         to: zod_1.z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
-            message: t('errors.reminder.invalidTime'),
+            message: 'errors.reminder.invalidTime',
         }),
     }),
 }).refine((data) => {
@@ -49,6 +46,6 @@ exports.ReminderTypeSchema = zod_1.z.object({
     }
     return true;
 }, {
-    message: t('errors.reminder.items.required'),
+    message: 'errors.reminder.items.required',
     path: ['items'],
 });

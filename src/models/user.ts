@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { _ } from 'svelte-i18n';
 import { get } from 'svelte/store';
 import type { User as FirebaseUser } from 'firebase/auth';
 
@@ -21,8 +20,6 @@ export type User = z.infer<typeof UserTypeSchema> & {
 };
 
 export const buildUserSchema = () => {
-    const t = get(_);
-
     return UserTypeSchema.extend({
 
     });

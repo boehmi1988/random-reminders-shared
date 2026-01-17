@@ -1,11 +1,7 @@
 import { z } from 'zod';
-import { _ } from 'svelte-i18n';
-import { get } from 'svelte/store';
 import { REMINDER_COLORS } from '../constants/colors';
 import { REMINDER_WEEKDAYS } from '../constants/weekdays';
 import { REMINDER_INTERVALS } from '../constants/intervals';
-
-const t = get(_);
 
 export const ReminderTypeSchema = z.object({
     id: z.string().optional().nullable(),
@@ -29,17 +25,17 @@ export const ReminderTypeSchema = z.object({
 }).extend({
     title: z
         .string()
-        .min(3, {message: t('errors.reminder.min_length', {values: {n: 3}})}),
-    items: z.array(z.string().min(3, {message: t('errors.reminder.min_length', {values: {n: 3}})})).optional(),
+        .min(3, {message: 'errors.reminder.min_length,3'}),
+    items: z.array(z.string().min(3, {message: 'errors.reminder.min_length,3'})).optional(),
     weekdays: z
         .array(z.enum(REMINDER_WEEKDAYS))
-        .min(1, {message: t('errors.reminder.weekday.required')}),
+        .min(1, 'errors.reminder.weekdays.required'),
     timeRange: z.object({
         from: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
-            message: t('errors.reminder.invalidTime'),
+            message: 'errors.reminder.invalidTime',
         }),
         to: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
-            message: t('errors.reminder.invalidTime'),
+            message: 'errors.reminder.invalidTime',
         }),
     }),
 }).refine(
@@ -50,7 +46,7 @@ export const ReminderTypeSchema = z.object({
         return true;
     },
     {
-        message: t('errors.reminder.items.required'),
+        message: 'errors.reminder.items.required',
         path: ['items'],
     }
 );

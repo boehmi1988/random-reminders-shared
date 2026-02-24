@@ -37,9 +37,16 @@ exports.Validation = {
         return 24;
     },
     getReminderMinTimeBetweenUpperLimit: (reminder, utcOffsetMinutes) => {
-        // 90% of average minutes between notifications, rounded to next full 5
+        // Conservative wall-clock cap:
+        // - start with exact wall-clock maximum
+        // - apply 90% safety factor
+        // - round up to next full 5 minutes
+        // - never exceed the exact wall-clock maximum
         try {
-            return Math.ceil((0, reminder_2.getAverageMinutesBetweenNotifications)(reminder, utcOffsetMinutes, false) * 0.9 / 5) * 5;
+            const exactMax = (0, reminder_2.getWallClockMinTimeBetweenUpperLimit)(reminder, utcOffsetMinutes, false);
+            const candidate = Math.ceil(exactMax * 0.9 / 5) * 5;
+            const cap = Math.min(exactMax, candidate);
+            return Math.max(1, cap);
         }
         catch (error) {
             // If we cannot calculate average minutes, return a safe default

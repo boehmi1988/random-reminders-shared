@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.remindersHaveDifferentTimings = exports.getCandidateDaysInInterval = exports.getAverageMinutesBetweenNotifications = exports.getMinutesPerInterval = void 0;
+exports.remindersHaveDifferentTimings = exports.getCandidateDaysInInterval = exports.getWallClockMinTimeBetweenUpperLimit = exports.getAverageMinutesBetweenNotifications = exports.getMinutesPerInterval = void 0;
 const intervals_1 = require("../constants/intervals");
 const getMinutesPerInterval = (interval) => {
     switch (interval) {
@@ -51,6 +51,96 @@ const getAverageMinutesBetweenNotifications = (reminder, utcOffsetMinutes, skipT
     return Math.floor(availableMinutesInInterval / (reminder.timesPerInterval));
 };
 exports.getAverageMinutesBetweenNotifications = getAverageMinutesBetweenNotifications;
+const buildAllowedWindows = (reminder, utcOffsetMinutes, skipToday = false) => {
+    if (!reminder.timeRange?.from || !reminder.timeRange?.to) {
+        throw new Error('Reminder timeRange is required');
+    }
+    const candidateDays = (0, exports.getCandidateDaysInInterval)(reminder, utcOffsetMinutes, skipToday);
+    if (candidateDays.length === 0) {
+        return [];
+    }
+    const [fromH, fromM] = reminder.timeRange.from.split(':').map(Number);
+    const [toH, toM] = reminder.timeRange.to.split(':').map(Number);
+    const windows = [];
+    for (const day of candidateDays) {
+        const start = new Date(day);
+        start.setHours(0, 0, 0, 0);
+        start.setMinutes(fromH * 60 + fromM);
+        const end = new Date(day);
+        end.setHours(0, 0, 0, 0);
+        end.setMinutes(toH * 60 + toM);
+        const startMs = start.getTime();
+        const endMs = end.getTime();
+        if (endMs > startMs) {
+            windows.push({ startMs, endMs });
+        }
+    }
+    windows.sort((a, b) => a.startMs - b.startMs);
+    return windows;
+};
+const canPlaceWithMinGap = (windows, count, gapMinutes) => {
+    if (count <= 0) {
+        return false;
+    }
+    if (windows.length === 0) {
+        return false;
+    }
+    const gapMs = gapMinutes * 60 * 1000;
+    let windowIndex = 0;
+    let lastPlacedMs = windows[0].startMs;
+    let placed = 1;
+    if (count === 1) {
+        return true;
+    }
+    while (placed < count) {
+        const earliestNext = lastPlacedMs + gapMs;
+        while (windowIndex < windows.length && windows[windowIndex].endMs < earliestNext) {
+            windowIndex++;
+        }
+        if (windowIndex >= windows.length) {
+            return false;
+        }
+        const window = windows[windowIndex];
+        const candidateMs = Math.max(earliestNext, window.startMs);
+        if (candidateMs > window.endMs) {
+            windowIndex++;
+            continue;
+        }
+        lastPlacedMs = candidateMs;
+        placed++;
+    }
+    return true;
+};
+const getWallClockMinTimeBetweenUpperLimit = (reminder, utcOffsetMinutes, skipToday = false) => {
+    const timesPerInterval = reminder.timesPerInterval ?? 0;
+    if (timesPerInterval <= 1) {
+        return 0;
+    }
+    const windows = buildAllowedWindows(reminder, utcOffsetMinutes, skipToday);
+    if (windows.length === 0) {
+        throw new Error('No candidate windows for reminder');
+    }
+    const firstStart = windows[0].startMs;
+    const lastEnd = windows[windows.length - 1].endMs;
+    if (lastEnd <= firstStart) {
+        throw new Error('Invalid allowed windows');
+    }
+    let low = 1;
+    let high = Math.floor((lastEnd - firstStart) / (60 * 1000));
+    let best = 0;
+    while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        if (canPlaceWithMinGap(windows, timesPerInterval, mid)) {
+            best = mid;
+            low = mid + 1;
+        }
+        else {
+            high = mid - 1;
+        }
+    }
+    return best;
+};
+exports.getWallClockMinTimeBetweenUpperLimit = getWallClockMinTimeBetweenUpperLimit;
 const getCandidateDaysInInterval = (reminder, utcOffsetMinutes, skipToday = false) => {
     // for daily interval, we also need to loop over next 8 days to find next allowed weekday as today might not be allowed or already over
     const daysPerInterval = reminder.interval == 'daily' ? 7 : getNumDaysPerInterval(reminder.interval);

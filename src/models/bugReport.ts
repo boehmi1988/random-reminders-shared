@@ -18,13 +18,25 @@ const ScreenshotContentTypeSchema = z.string().refine(
     },
 );
 
+const OptionalContactEmailSchema = z.preprocess(
+    (value) =>
+        typeof value === 'string' && value.trim() === '' ? null : value,
+    z
+        .string()
+        .trim()
+        .email('bugReport.errors.contactEmail.invalid')
+        .max(320)
+        .optional()
+        .nullable(),
+);
+
 export const BugReportClientContextSchema = z.object({
     locale: z.string().min(2).max(35).optional().nullable(),
-    route: z.string().min(1).max(200).optional().nullable(),
     themePreference: z
         .enum(['auto', 'light', 'dark'])
         .optional()
         .nullable(),
+    utcOffsetMinutes: z.number().int().min(-840).max(840).optional().nullable(),
     appVersion: z.string().max(50).optional().nullable(),
 });
 
@@ -51,6 +63,7 @@ export const BugReportSubmissionSchema = z.object({
         .trim()
         .min(10, 'bugReport.errors.description.tooShort')
         .max(4000, 'bugReport.errors.description.tooLong'),
+    contactEmail: OptionalContactEmailSchema,
     screenshot: BugReportScreenshotSubmissionSchema.optional().nullable(),
     clientContext: BugReportClientContextSchema.optional().default({}),
 });
@@ -70,6 +83,7 @@ export const BugReportTypeSchema = z.object({
         .trim()
         .min(10, 'bugReport.errors.description.tooShort')
         .max(4000, 'bugReport.errors.description.tooLong'),
+    contactEmail: OptionalContactEmailSchema,
     screenshot: BugReportScreenshotTypeSchema.optional().nullable(),
     clientContext: BugReportClientContextSchema.optional().default({}),
     createdAt: z.number().int(),

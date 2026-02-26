@@ -12,13 +12,20 @@ const ALLOWED_SCREENSHOT_CONTENT_TYPES = [
 const ScreenshotContentTypeSchema = zod_1.z.string().refine((value) => ALLOWED_SCREENSHOT_CONTENT_TYPES.includes(value), {
     message: 'bugReport.errors.screenshot.invalidType',
 });
+const OptionalContactEmailSchema = zod_1.z.preprocess((value) => typeof value === 'string' && value.trim() === '' ? null : value, zod_1.z
+    .string()
+    .trim()
+    .email('bugReport.errors.contactEmail.invalid')
+    .max(320)
+    .optional()
+    .nullable());
 exports.BugReportClientContextSchema = zod_1.z.object({
     locale: zod_1.z.string().min(2).max(35).optional().nullable(),
-    route: zod_1.z.string().min(1).max(200).optional().nullable(),
     themePreference: zod_1.z
         .enum(['auto', 'light', 'dark'])
         .optional()
         .nullable(),
+    utcOffsetMinutes: zod_1.z.number().int().min(-840).max(840).optional().nullable(),
     appVersion: zod_1.z.string().max(50).optional().nullable(),
 });
 exports.BugReportScreenshotSubmissionSchema = zod_1.z.object({
@@ -40,6 +47,7 @@ exports.BugReportSubmissionSchema = zod_1.z.object({
         .trim()
         .min(10, 'bugReport.errors.description.tooShort')
         .max(4000, 'bugReport.errors.description.tooLong'),
+    contactEmail: OptionalContactEmailSchema,
     screenshot: exports.BugReportScreenshotSubmissionSchema.optional().nullable(),
     clientContext: exports.BugReportClientContextSchema.optional().default({}),
 });
@@ -57,6 +65,7 @@ exports.BugReportTypeSchema = zod_1.z.object({
         .trim()
         .min(10, 'bugReport.errors.description.tooShort')
         .max(4000, 'bugReport.errors.description.tooLong'),
+    contactEmail: OptionalContactEmailSchema,
     screenshot: exports.BugReportScreenshotTypeSchema.optional().nullable(),
     clientContext: exports.BugReportClientContextSchema.optional().default({}),
     createdAt: zod_1.z.number().int(),

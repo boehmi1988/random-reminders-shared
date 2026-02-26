@@ -51,6 +51,10 @@ const getAverageMinutesBetweenNotifications = (reminder, utcOffsetMinutes, skipT
     return Math.floor(availableMinutesInInterval / (reminder.timesPerInterval));
 };
 exports.getAverageMinutesBetweenNotifications = getAverageMinutesBetweenNotifications;
+/**
+ * Builds concrete local-time windows in which notifications are allowed.
+ * Each candidate day contributes exactly one [from,to] window.
+ */
 const buildAllowedWindows = (reminder, utcOffsetMinutes, skipToday = false) => {
     if (!reminder.timeRange?.from || !reminder.timeRange?.to) {
         throw new Error('Reminder timeRange is required');
@@ -63,6 +67,7 @@ const buildAllowedWindows = (reminder, utcOffsetMinutes, skipToday = false) => {
     const [toH, toM] = reminder.timeRange.to.split(':').map(Number);
     const windows = [];
     for (const day of candidateDays) {
+        // Keep everything in the same local timeline representation used by candidateDays.
         const start = new Date(day);
         start.setHours(0, 0, 0, 0);
         start.setMinutes(fromH * 60 + fromM);
@@ -78,6 +83,10 @@ const buildAllowedWindows = (reminder, utcOffsetMinutes, skipToday = false) => {
     windows.sort((a, b) => a.startMs - b.startMs);
     return windows;
 };
+/**
+ * Greedy feasibility check:
+ * Place notifications as early as possible while enforcing a fixed wall-clock gap.
+ */
 const canPlaceWithMinGap = (windows, count, gapMinutes) => {
     if (count <= 0) {
         return false;
@@ -94,6 +103,7 @@ const canPlaceWithMinGap = (windows, count, gapMinutes) => {
     }
     while (placed < count) {
         const earliestNext = lastPlacedMs + gapMs;
+        // Skip windows that end before the next allowed placement time.
         while (windowIndex < windows.length && windows[windowIndex].endMs < earliestNext) {
             windowIndex++;
         }
@@ -102,6 +112,7 @@ const canPlaceWithMinGap = (windows, count, gapMinutes) => {
         }
         const window = windows[windowIndex];
         const candidateMs = Math.max(earliestNext, window.startMs);
+        // Placement does not fit in this window, try the next one.
         if (candidateMs > window.endMs) {
             windowIndex++;
             continue;
@@ -111,6 +122,10 @@ const canPlaceWithMinGap = (windows, count, gapMinutes) => {
     }
     return true;
 };
+/**
+ * Returns the exact maximum wall-clock minTimeBetween (in minutes) that still
+ * allows placing `timesPerInterval` notifications into the allowed windows.
+ */
 const getWallClockMinTimeBetweenUpperLimit = (reminder, utcOffsetMinutes, skipToday = false) => {
     const timesPerInterval = reminder.timesPerInterval ?? 0;
     if (timesPerInterval <= 1) {
@@ -128,6 +143,7 @@ const getWallClockMinTimeBetweenUpperLimit = (reminder, utcOffsetMinutes, skipTo
     let low = 1;
     let high = Math.floor((lastEnd - firstStart) / (60 * 1000));
     let best = 0;
+    // Binary search the largest feasible integer minute gap.
     while (low <= high) {
         const mid = Math.floor((low + high) / 2);
         if (canPlaceWithMinGap(windows, timesPerInterval, mid)) {

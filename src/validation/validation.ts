@@ -1,6 +1,6 @@
 import { Reminder, ReminderTypeSchema } from "../models/reminder";
 import { User, UserTypeSchema } from "../models/user";
-import { getWallClockMinTimeBetweenUpperLimit } from '../helpers/reminder';
+import { getAverageMinutesBetweenNotifications, getWallClockMinTimeBetweenUpperLimit } from '../helpers/reminder';
 
 export interface ValidationResult<T> {
     value?: T;
@@ -43,14 +43,19 @@ export const Validation = {
         return 24;
     },
 
-    getReminderMinTimeBetweenUpperLimit: (reminder: Partial<Reminder>, utcOffsetMinutes: number) => {
+    getReminderMinTimeBetweenUpperLimit: (reminder: Partial<Reminder>, utcOffsetMinutes: number, useWallClock: boolean) => {
         // Conservative wall-clock cap:
         // - start with exact wall-clock maximum
         // - apply 90% safety factor
         // - round up to next full 5 minutes
         // - never exceed the exact wall-clock maximum
         try {
-            const exactMax = getWallClockMinTimeBetweenUpperLimit(reminder, utcOffsetMinutes, false);
+            let exactMax: number;
+            if (useWallClock) {
+                exactMax = getWallClockMinTimeBetweenUpperLimit(reminder, utcOffsetMinutes, false);
+            } else {
+                exactMax = getAverageMinutesBetweenNotifications(reminder, utcOffsetMinutes, false);
+            }
             const candidate = Math.ceil(exactMax * 0.9 / 5) * 5;
             // Clamp to exactMax so the UI cap never advertises an impossible value.
             const cap = Math.min(exactMax, candidate);

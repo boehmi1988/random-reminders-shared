@@ -36,15 +36,22 @@ exports.Validation = {
     getReminderRepetitionsUpperLimit: (reminder) => {
         return 24;
     },
-    getReminderMinTimeBetweenUpperLimit: (reminder, utcOffsetMinutes) => {
+    getReminderMinTimeBetweenUpperLimit: (reminder, utcOffsetMinutes, useWallClock) => {
         // Conservative wall-clock cap:
         // - start with exact wall-clock maximum
         // - apply 90% safety factor
         // - round up to next full 5 minutes
         // - never exceed the exact wall-clock maximum
         try {
-            const exactMax = (0, reminder_2.getWallClockMinTimeBetweenUpperLimit)(reminder, utcOffsetMinutes, false);
+            let exactMax;
+            if (useWallClock) {
+                exactMax = (0, reminder_2.getWallClockMinTimeBetweenUpperLimit)(reminder, utcOffsetMinutes, false);
+            }
+            else {
+                exactMax = (0, reminder_2.getAverageMinutesBetweenNotifications)(reminder, utcOffsetMinutes, false);
+            }
             const candidate = Math.ceil(exactMax * 0.9 / 5) * 5;
+            // Clamp to exactMax so the UI cap never advertises an impossible value.
             const cap = Math.min(exactMax, candidate);
             return Math.max(1, cap);
         }

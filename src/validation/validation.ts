@@ -1,5 +1,9 @@
 import { Reminder, ReminderTypeSchema } from "../models/reminder";
 import { User, UserTypeSchema } from "../models/user";
+import {
+    BugReportSubmission,
+    BugReportSubmissionSchema,
+} from "../models/bugReport";
 import { getAverageMinutesBetweenNotifications, getWallClockMinTimeBetweenUpperLimit } from '../helpers/reminder';
 
 export interface ValidationResult<T> {
@@ -28,6 +32,20 @@ export const Validation = {
         try {
             const parsed = UserTypeSchema.parse(data);
             return { value: parsed as User };
+        } catch (err: any) {
+            if (typeof err?.flatten === "function") {
+                const flattened = err.flatten();
+                return { errors: flattened.fieldErrors as Record<string, string[]> };
+            }
+
+            return { errors: { _root: ["Unknown validation error"] } };
+        }
+    },
+
+    validateBugReportSubmission(data: unknown): ValidationResult<BugReportSubmission> {
+        try {
+            const parsed = BugReportSubmissionSchema.parse(data);
+            return { value: parsed as BugReportSubmission };
         } catch (err: any) {
             if (typeof err?.flatten === "function") {
                 const flattened = err.flatten();

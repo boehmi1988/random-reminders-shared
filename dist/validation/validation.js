@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Validation = void 0;
 const reminder_1 = require("../models/reminder");
 const user_1 = require("../models/user");
+const bugReport_1 = require("../models/bugReport");
 const reminder_2 = require("../helpers/reminder");
 exports.Validation = {
     validateReminder(data) {
@@ -23,6 +24,19 @@ exports.Validation = {
     validateUser(data) {
         try {
             const parsed = user_1.UserTypeSchema.parse(data);
+            return { value: parsed };
+        }
+        catch (err) {
+            if (typeof err?.flatten === "function") {
+                const flattened = err.flatten();
+                return { errors: flattened.fieldErrors };
+            }
+            return { errors: { _root: ["Unknown validation error"] } };
+        }
+    },
+    validateBugReportSubmission(data) {
+        try {
+            const parsed = bugReport_1.BugReportSubmissionSchema.parse(data);
             return { value: parsed };
         }
         catch (err) {

@@ -63,6 +63,10 @@ type AllowedWindow = {
     endMs: number;
 };
 
+/**
+ * Builds concrete local-time windows in which notifications are allowed.
+ * Each candidate day contributes exactly one [from,to] window.
+ */
 const buildAllowedWindows = (
     reminder: Partial<Reminder>,
     utcOffsetMinutes: number,
@@ -83,6 +87,7 @@ const buildAllowedWindows = (
     const windows: AllowedWindow[] = [];
 
     for (const day of candidateDays) {
+        // Keep everything in the same local timeline representation used by candidateDays.
         const start = new Date(day);
         start.setHours(0, 0, 0, 0);
         start.setMinutes(fromH * 60 + fromM);
@@ -103,6 +108,10 @@ const buildAllowedWindows = (
     return windows;
 };
 
+/**
+ * Greedy feasibility check:
+ * Place notifications as early as possible while enforcing a fixed wall-clock gap.
+ */
 const canPlaceWithMinGap = (
     windows: AllowedWindow[],
     count: number,
@@ -128,6 +137,7 @@ const canPlaceWithMinGap = (
     while (placed < count) {
         const earliestNext = lastPlacedMs + gapMs;
 
+        // Skip windows that end before the next allowed placement time.
         while (windowIndex < windows.length && windows[windowIndex].endMs < earliestNext) {
             windowIndex++;
         }
@@ -139,6 +149,7 @@ const canPlaceWithMinGap = (
         const window = windows[windowIndex];
         const candidateMs = Math.max(earliestNext, window.startMs);
 
+        // Placement does not fit in this window, try the next one.
         if (candidateMs > window.endMs) {
             windowIndex++;
             continue;
@@ -151,6 +162,10 @@ const canPlaceWithMinGap = (
     return true;
 };
 
+/**
+ * Returns the exact maximum wall-clock minTimeBetween (in minutes) that still
+ * allows placing `timesPerInterval` notifications into the allowed windows.
+ */
 export const getWallClockMinTimeBetweenUpperLimit = (
     reminder: Partial<Reminder>,
     utcOffsetMinutes: number,
@@ -177,6 +192,7 @@ export const getWallClockMinTimeBetweenUpperLimit = (
     let high = Math.floor((lastEnd - firstStart) / (60 * 1000));
     let best = 0;
 
+    // Binary search the largest feasible integer minute gap.
     while (low <= high) {
         const mid = Math.floor((low + high) / 2);
 

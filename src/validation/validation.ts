@@ -52,6 +52,7 @@ export const Validation = {
         try {
             const exactMax = getWallClockMinTimeBetweenUpperLimit(reminder, utcOffsetMinutes, false);
             const candidate = Math.ceil(exactMax * 0.9 / 5) * 5;
+            // Clamp to exactMax so the UI cap never advertises an impossible value.
             const cap = Math.min(exactMax, candidate);
             return Math.max(1, cap);
         } catch (error) {

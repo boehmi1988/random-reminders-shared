@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { get } from 'svelte/store';
 import type { User as FirebaseUser } from 'firebase/auth';
 
 export const UserTypeSchema = z.object({

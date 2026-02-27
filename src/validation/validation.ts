@@ -4,7 +4,7 @@ import {
     BugReportSubmission,
     BugReportSubmissionSchema,
 } from "../models/bugReport";
-import { getAverageMinutesBetweenNotifications, getWallClockMinTimeBetweenUpperLimit } from '../helpers/reminder';
+import { getAverageMinutesBetweenNotifications } from '../helpers/reminder';
 
 export interface ValidationResult<T> {
     value?: T;
@@ -61,23 +61,10 @@ export const Validation = {
         return 24;
     },
 
-    getReminderMinTimeBetweenUpperLimit: (reminder: Partial<Reminder>, utcOffsetMinutes: number, useWallClock: boolean) => {
-        // Conservative wall-clock cap:
-        // - start with exact wall-clock maximum
-        // - apply 90% safety factor
-        // - round up to next full 5 minutes
-        // - never exceed the exact wall-clock maximum
+    getReminderMinTimeBetweenUpperLimit: (reminder: Partial<Reminder>, utcOffsetMinutes: number, useWallClock: boolean = false) => {
+        // 90% of average minutes between notifications, rounded to the next full 5
         try {
-            let exactMax: number;
-            if (useWallClock) {
-                exactMax = getWallClockMinTimeBetweenUpperLimit(reminder, utcOffsetMinutes, false);
-            } else {
-                exactMax = getAverageMinutesBetweenNotifications(reminder, utcOffsetMinutes, false);
-            }
-            const candidate = Math.ceil(exactMax * 0.9 / 5) * 5;
-            // Clamp to exactMax so the UI cap never advertises an impossible value.
-            const cap = Math.min(exactMax, candidate);
-            return Math.max(1, cap);
+            return Math.ceil(getAverageMinutesBetweenNotifications(reminder, utcOffsetMinutes, false) * 0.9 / 5) * 5
         } catch (error) {
             // If we cannot calculate average minutes, return a safe default
             return 60; // 1 hour

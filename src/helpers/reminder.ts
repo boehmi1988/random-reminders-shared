@@ -1,6 +1,5 @@
 import { REMINDER_INTERVALS } from '../constants/intervals';
 import { Reminder } from '../models/reminder';
-import { User } from '../models/user';
 
 export const getMinutesPerInterval = (interval: string) => {
     switch (interval) {

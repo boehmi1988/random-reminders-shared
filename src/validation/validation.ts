@@ -4,12 +4,40 @@ import {
     BugReportSubmission,
     BugReportSubmissionSchema,
 } from "../models/bugReport";
-import { getAverageMinutesBetweenNotifications } from '../helpers/reminder';
+import { REMINDER_INTERVALS } from "../constants/intervals";
 
 export interface ValidationResult<T> {
     value?: T;
     errors?: Record<string, string[]>;
 }
+
+const getReminderMinutesPerDay = (reminder: Partial<Reminder>) => {
+    if (!reminder.timeRange?.from || !reminder.timeRange?.to) {
+        throw new Error('Reminder timeRange is required');
+    }
+
+    const [fromHours, fromMinutes] = reminder.timeRange.from.split(':').map(Number);
+    const [toHours, toMinutes] = reminder.timeRange.to.split(':').map(Number);
+
+    return toHours * 60 + toMinutes - (fromHours * 60 + fromMinutes);
+};
+
+const getNormalizedReminderDaysPerInterval = (reminder: Partial<Reminder>) => {
+    const weekdayCount = reminder.weekdays?.length ?? 0;
+
+    switch (reminder.interval) {
+        case REMINDER_INTERVALS.daily:
+            return 1;
+        case REMINDER_INTERVALS.weekly:
+            return weekdayCount;
+        case REMINDER_INTERVALS.monthly:
+            return (30 / 7) * weekdayCount;
+        case REMINDER_INTERVALS.yearly:
+            return (365 / 7) * weekdayCount;
+        default:
+            throw new Error(`Unknown interval: ${reminder.interval}`);
+    }
+};
 
 export const Validation = {
     validateReminder(data: unknown): ValidationResult<Reminder> {
@@ -62,11 +90,21 @@ export const Validation = {
     },
 
     getReminderMinTimeBetweenUpperLimit: (reminder: Partial<Reminder>, utcOffsetMinutes: number) => {
-        // 90% of average minutes between notifications, rounded to the next full 5
         try {
-            return Math.ceil(getAverageMinutesBetweenNotifications(reminder, utcOffsetMinutes, false) * 0.9 / 5) * 5
+            if ((reminder.timesPerInterval ?? 0) <= 0) {
+                throw new Error('Reminder timesPerInterval is required');
+            }
+
+            const minutesPerDay = getReminderMinutesPerDay(reminder);
+            const normalizedReminderDaysPerInterval =
+                getNormalizedReminderDaysPerInterval(reminder);
+            const normalizedUpperLimit =
+                minutesPerDay *
+                normalizedReminderDaysPerInterval /
+                reminder.timesPerInterval;
+
+            return Math.ceil(normalizedUpperLimit * 0.9 / 5) * 5
         } catch (error) {
-            // If we cannot calculate average minutes, return a safe default
             return 60; // 1 hour
         }
     }

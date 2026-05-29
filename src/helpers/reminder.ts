@@ -16,6 +16,40 @@ export const getMinutesPerInterval = (interval: string) => {
     }
 }
 
+export const getReminderMinutesPerDay = (reminder: Partial<Reminder>) => {
+    const [fromHours, fromMinutes] = reminder.timeRange.from.split(':').map(Number);
+    const [toHours, toMinutes] = reminder.timeRange.to.split(':').map(Number);
+
+    return toHours * 60 + toMinutes - (fromHours * 60 + fromMinutes);
+}
+
+export const shouldShowReminderMinTimeBetween = (reminder: Partial<Reminder>) => {
+    if ((reminder.timesPerInterval ?? 0) <= 1) {
+        return false;
+    }
+
+    if ((reminder.weekdays?.length ?? 0) === 0) {
+        return false;
+    }
+
+    if (!reminder.timeRange?.from || !reminder.timeRange?.to) {
+        return false;
+    }
+
+    return getReminderMinutesPerDay(reminder) >= 60;
+}
+
+export const normalizeReminderMinTimeBetween = <T extends Partial<Reminder>>(reminder: T): T => {
+    if (shouldShowReminderMinTimeBetween(reminder)) {
+        return reminder;
+    }
+
+    return {
+        ...reminder,
+        minTimeBetween: 1,
+    };
+}
+
 export const getAverageMinutesBetweenNotifications = (reminder: Partial<Reminder>, utcOffsetMinutes: number, skipToday: boolean) => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
     const userLocalTimestamp = currentTimestamp + utcOffsetMinutes * 60; // Adjust current timestamp to user's local time

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.remindersHaveDifferentTimings = exports.getCandidateDaysInInterval = exports.getAverageMinutesBetweenNotifications = exports.getMinutesPerInterval = void 0;
+exports.remindersHaveDifferentTimings = exports.getCandidateDaysInInterval = exports.getAverageMinutesBetweenNotifications = exports.normalizeReminderMinTimeBetween = exports.shouldShowReminderMinTimeBetween = exports.getReminderMinutesPerDay = exports.getMinutesPerInterval = void 0;
 const intervals_1 = require("../constants/intervals");
 const getMinutesPerInterval = (interval) => {
     switch (interval) {
@@ -17,6 +17,35 @@ const getMinutesPerInterval = (interval) => {
     }
 };
 exports.getMinutesPerInterval = getMinutesPerInterval;
+const getReminderMinutesPerDay = (reminder) => {
+    const [fromHours, fromMinutes] = reminder.timeRange.from.split(':').map(Number);
+    const [toHours, toMinutes] = reminder.timeRange.to.split(':').map(Number);
+    return toHours * 60 + toMinutes - (fromHours * 60 + fromMinutes);
+};
+exports.getReminderMinutesPerDay = getReminderMinutesPerDay;
+const shouldShowReminderMinTimeBetween = (reminder) => {
+    if ((reminder.timesPerInterval ?? 0) <= 1) {
+        return false;
+    }
+    if ((reminder.weekdays?.length ?? 0) === 0) {
+        return false;
+    }
+    if (!reminder.timeRange?.from || !reminder.timeRange?.to) {
+        return false;
+    }
+    return (0, exports.getReminderMinutesPerDay)(reminder) >= 60;
+};
+exports.shouldShowReminderMinTimeBetween = shouldShowReminderMinTimeBetween;
+const normalizeReminderMinTimeBetween = (reminder) => {
+    if ((0, exports.shouldShowReminderMinTimeBetween)(reminder)) {
+        return reminder;
+    }
+    return {
+        ...reminder,
+        minTimeBetween: 1,
+    };
+};
+exports.normalizeReminderMinTimeBetween = normalizeReminderMinTimeBetween;
 const getAverageMinutesBetweenNotifications = (reminder, utcOffsetMinutes, skipToday) => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
     const userLocalTimestamp = currentTimestamp + utcOffsetMinutes * 60; // Adjust current timestamp to user's local time

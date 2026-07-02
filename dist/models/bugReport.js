@@ -2,8 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BugReportTypeSchema = exports.BugReportScreenshotTypeSchema = exports.BugReportSubmissionSchema = exports.BugReportScreenshotSubmissionSchema = exports.BugReportClientContextSchema = void 0;
 const zod_1 = require("zod");
-const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024;
-const MAX_SCREENSHOT_BASE64_CHARS = 3000000;
+const MAX_SCREENSHOT_BYTES = 6 * 1024 * 1024;
+const MAX_SCREENSHOT_BASE64_CHARS = 8500000;
 const ALLOWED_SCREENSHOT_CONTENT_TYPES = [
     'image/png',
     'image/jpeg',

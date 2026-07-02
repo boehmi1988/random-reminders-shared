@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024;
-const MAX_SCREENSHOT_BASE64_CHARS = 3_000_000;
+const MAX_SCREENSHOT_BYTES = 6 * 1024 * 1024;
+const MAX_SCREENSHOT_BASE64_CHARS = 8_500_000;
 const ALLOWED_SCREENSHOT_CONTENT_TYPES = [
     'image/png',
     'image/jpeg',

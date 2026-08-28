@@ -10,6 +10,22 @@ export declare const UserTypeSchema: z.ZodObject<{
     }>>;
     utcOffset: z.ZodDefault<z.ZodNumber>;
     locale: z.ZodDefault<z.ZodString>;
+    device: z.ZodNullable<z.ZodOptional<z.ZodObject<{
+        platform: z.ZodEnum<{
+            ios: "ios";
+            android: "android";
+            web: "web";
+        }>;
+        operatingSystem: z.ZodEnum<{
+            unknown: "unknown";
+            ios: "ios";
+            android: "android";
+            windows: "windows";
+            mac: "mac";
+        }>;
+        osVersion: z.ZodString;
+        model: z.ZodString;
+    }, z.core.$strip>>>;
     pushNotificationToken: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     createdAt: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
     firebaseUser: z.ZodOptional<z.ZodAny>;
@@ -28,6 +44,22 @@ export declare const buildUserSchema: () => z.ZodObject<{
     }>>;
     utcOffset: z.ZodDefault<z.ZodNumber>;
     locale: z.ZodDefault<z.ZodString>;
+    device: z.ZodNullable<z.ZodOptional<z.ZodObject<{
+        platform: z.ZodEnum<{
+            ios: "ios";
+            android: "android";
+            web: "web";
+        }>;
+        operatingSystem: z.ZodEnum<{
+            unknown: "unknown";
+            ios: "ios";
+            android: "android";
+            windows: "windows";
+            mac: "mac";
+        }>;
+        osVersion: z.ZodString;
+        model: z.ZodString;
+    }, z.core.$strip>>>;
     pushNotificationToken: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     createdAt: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
     firebaseUser: z.ZodOptional<z.ZodAny>;

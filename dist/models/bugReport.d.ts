@@ -8,6 +8,22 @@ export declare const BugReportClientContextSchema: z.ZodObject<{
     }>>>;
     utcOffsetMinutes: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     appVersion: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    device: z.ZodNullable<z.ZodOptional<z.ZodObject<{
+        platform: z.ZodEnum<{
+            ios: "ios";
+            android: "android";
+            web: "web";
+        }>;
+        operatingSystem: z.ZodEnum<{
+            unknown: "unknown";
+            ios: "ios";
+            android: "android";
+            windows: "windows";
+            mac: "mac";
+        }>;
+        osVersion: z.ZodString;
+        model: z.ZodString;
+    }, z.core.$strip>>>;
 }, z.core.$strip>;
 export declare const BugReportScreenshotSubmissionSchema: z.ZodObject<{
     base64: z.ZodString;
@@ -33,6 +49,22 @@ export declare const BugReportSubmissionSchema: z.ZodObject<{
         }>>>;
         utcOffsetMinutes: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
         appVersion: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        device: z.ZodNullable<z.ZodOptional<z.ZodObject<{
+            platform: z.ZodEnum<{
+                ios: "ios";
+                android: "android";
+                web: "web";
+            }>;
+            operatingSystem: z.ZodEnum<{
+                unknown: "unknown";
+                ios: "ios";
+                android: "android";
+                windows: "windows";
+                mac: "mac";
+            }>;
+            osVersion: z.ZodString;
+            model: z.ZodString;
+        }, z.core.$strip>>>;
     }, z.core.$strip>>>;
 }, z.core.$strip>;
 export declare const BugReportScreenshotTypeSchema: z.ZodObject<{
@@ -61,6 +93,22 @@ export declare const BugReportTypeSchema: z.ZodObject<{
         }>>>;
         utcOffsetMinutes: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
         appVersion: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+        device: z.ZodNullable<z.ZodOptional<z.ZodObject<{
+            platform: z.ZodEnum<{
+                ios: "ios";
+                android: "android";
+                web: "web";
+            }>;
+            operatingSystem: z.ZodEnum<{
+                unknown: "unknown";
+                ios: "ios";
+                android: "android";
+                windows: "windows";
+                mac: "mac";
+            }>;
+            osVersion: z.ZodString;
+            model: z.ZodString;
+        }, z.core.$strip>>>;
     }, z.core.$strip>>>;
     createdAt: z.ZodNumber;
     status: z.ZodDefault<z.ZodEnum<{

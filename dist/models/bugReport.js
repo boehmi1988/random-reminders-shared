@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BugReportTypeSchema = exports.BugReportScreenshotTypeSchema = exports.BugReportSubmissionSchema = exports.BugReportScreenshotSubmissionSchema = exports.BugReportClientContextSchema = void 0;
 const zod_1 = require("zod");
+const deviceContext_1 = require("./deviceContext");
 const MAX_SCREENSHOT_BYTES = 6 * 1024 * 1024;
 const MAX_SCREENSHOT_BASE64_CHARS = 8500000;
 const ALLOWED_SCREENSHOT_CONTENT_TYPES = [
@@ -27,6 +28,7 @@ exports.BugReportClientContextSchema = zod_1.z.object({
         .nullable(),
     utcOffsetMinutes: zod_1.z.number().int().min(-840).max(840).optional().nullable(),
     appVersion: zod_1.z.string().max(50).optional().nullable(),
+    device: deviceContext_1.DeviceContextSchema.optional().nullable(),
 });
 exports.BugReportScreenshotSubmissionSchema = zod_1.z.object({
     base64: zod_1.z

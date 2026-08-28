@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { User as FirebaseUser } from 'firebase/auth';
+import { DeviceContextSchema } from './deviceContext';
 
 export const UserTypeSchema = z.object({
     id: z.string().optional().nullable(),
@@ -8,6 +9,7 @@ export const UserTypeSchema = z.object({
     subscription: z.enum(['free', 'premium']).default('free'),
     utcOffset: z.number().int().default(0),
     locale: z.string().default('en-US'),
+    device: DeviceContextSchema.optional().nullable(),
     pushNotificationToken: z.string().optional().nullable(),
     createdAt: z.number().int().optional().default(Date.now()),
     firebaseUser: z.any().optional(),

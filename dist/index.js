@@ -15,6 +15,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./helpers/reminder"), exports);
+__exportStar(require("./models/deviceContext"), exports);
 __exportStar(require("./models/bugReport"), exports);
 __exportStar(require("./models/reminder"), exports);
 __exportStar(require("./models/user"), exports);

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DeviceContextSchema } from './deviceContext';
 
 const MAX_SCREENSHOT_BYTES = 6 * 1024 * 1024;
 const MAX_SCREENSHOT_BASE64_CHARS = 8_500_000;
@@ -38,6 +39,7 @@ export const BugReportClientContextSchema = z.object({
         .nullable(),
     utcOffsetMinutes: z.number().int().min(-840).max(840).optional().nullable(),
     appVersion: z.string().max(50).optional().nullable(),
+    device: DeviceContextSchema.optional().nullable(),
 });
 
 export const BugReportScreenshotSubmissionSchema = z.object({

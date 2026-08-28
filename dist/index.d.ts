@@ -1,4 +1,5 @@
 export * from './helpers/reminder';
+export * from './models/deviceContext';
 export * from './models/bugReport';
 export * from './models/reminder';
 export * from './models/user';

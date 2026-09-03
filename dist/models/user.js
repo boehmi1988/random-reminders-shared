@@ -13,6 +13,7 @@ exports.UserTypeSchema = zod_1.z.object({
     device: deviceContext_1.DeviceContextSchema.optional().nullable(),
     pushNotificationToken: zod_1.z.string().optional().nullable(),
     createdAt: zod_1.z.number().int().optional().default(Date.now()),
+    lastActiveAt: zod_1.z.number().int().optional().nullable(),
     firebaseUser: zod_1.z.any().optional(),
     errors: zod_1.z.array(zod_1.z.string()).optional(),
 });

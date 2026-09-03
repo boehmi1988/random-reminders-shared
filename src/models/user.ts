@@ -12,6 +12,7 @@ export const UserTypeSchema = z.object({
     device: DeviceContextSchema.optional().nullable(),
     pushNotificationToken: z.string().optional().nullable(),
     createdAt: z.number().int().optional().default(Date.now()),
+    lastActiveAt: z.number().int().optional().nullable(),
     firebaseUser: z.any().optional(),
     errors: z.array(z.string()).optional(),
 });

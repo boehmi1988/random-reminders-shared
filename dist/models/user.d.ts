@@ -1,5 +1,21 @@
 import { z } from 'zod';
 import type { User as FirebaseUser } from 'firebase/auth';
+export declare const PushPermissionStatusSchema: z.ZodEnum<{
+    granted: "granted";
+    denied: "denied";
+    prompt: "prompt";
+    "prompt-with-rationale": "prompt-with-rationale";
+}>;
+export declare const PushDeliveryStatusSchema: z.ZodEnum<{
+    active: "active";
+    paused: "paused";
+}>;
+export declare const PushDeliveryPausedReasonSchema: z.ZodEnum<{
+    "permission-denied": "permission-denied";
+    "token-invalid": "token-invalid";
+    "token-missing": "token-missing";
+    "client-cleared": "client-cleared";
+}>;
 export declare const UserTypeSchema: z.ZodObject<{
     id: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     email: z.ZodNullable<z.ZodOptional<z.ZodEmail>>;
@@ -27,6 +43,28 @@ export declare const UserTypeSchema: z.ZodObject<{
         model: z.ZodString;
     }, z.core.$strip>>>;
     pushNotificationToken: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    pushPermissionStatus: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
+        granted: "granted";
+        denied: "denied";
+        prompt: "prompt";
+        "prompt-with-rationale": "prompt-with-rationale";
+    }>>>;
+    pushPermissionCheckedAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    pushTokenUpdatedAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    pushDeliveryStatus: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
+        active: "active";
+        paused: "paused";
+    }>>>;
+    pushDeliveryPausedReason: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
+        "permission-denied": "permission-denied";
+        "token-invalid": "token-invalid";
+        "token-missing": "token-missing";
+        "client-cleared": "client-cleared";
+    }>>>;
+    lastPushAcceptedAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    lastPushFailureAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    lastPushFailureCode: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    pushDeliveryRevision: z.ZodOptional<z.ZodNumber>;
     createdAt: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
     lastActiveAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     firebaseUser: z.ZodOptional<z.ZodAny>;
@@ -62,6 +100,28 @@ export declare const buildUserSchema: () => z.ZodObject<{
         model: z.ZodString;
     }, z.core.$strip>>>;
     pushNotificationToken: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    pushPermissionStatus: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
+        granted: "granted";
+        denied: "denied";
+        prompt: "prompt";
+        "prompt-with-rationale": "prompt-with-rationale";
+    }>>>;
+    pushPermissionCheckedAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    pushTokenUpdatedAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    pushDeliveryStatus: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
+        active: "active";
+        paused: "paused";
+    }>>>;
+    pushDeliveryPausedReason: z.ZodNullable<z.ZodOptional<z.ZodEnum<{
+        "permission-denied": "permission-denied";
+        "token-invalid": "token-invalid";
+        "token-missing": "token-missing";
+        "client-cleared": "client-cleared";
+    }>>>;
+    lastPushAcceptedAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    lastPushFailureAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
+    lastPushFailureCode: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    pushDeliveryRevision: z.ZodOptional<z.ZodNumber>;
     createdAt: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
     lastActiveAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     firebaseUser: z.ZodOptional<z.ZodAny>;

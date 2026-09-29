@@ -50,6 +50,9 @@ export declare const UserTypeSchema: z.ZodObject<{
     lastPushFailureAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     lastPushFailureCode: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     pushDeliveryRevision: z.ZodOptional<z.ZodNumber>;
+    reminderCount: z.ZodOptional<z.ZodNumber>;
+    userReminderCount: z.ZodOptional<z.ZodNumber>;
+    adminFilterFacets: z.ZodOptional<z.ZodArray<z.ZodString>>;
     createdAt: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
     lastActiveAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     firebaseUser: z.ZodOptional<z.ZodAny>;
@@ -99,6 +102,9 @@ export declare const buildUserSchema: () => z.ZodObject<{
     lastPushFailureAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     lastPushFailureCode: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     pushDeliveryRevision: z.ZodOptional<z.ZodNumber>;
+    reminderCount: z.ZodOptional<z.ZodNumber>;
+    userReminderCount: z.ZodOptional<z.ZodNumber>;
+    adminFilterFacets: z.ZodOptional<z.ZodArray<z.ZodString>>;
     createdAt: z.ZodDefault<z.ZodOptional<z.ZodNumber>>;
     lastActiveAt: z.ZodNullable<z.ZodOptional<z.ZodNumber>>;
     firebaseUser: z.ZodOptional<z.ZodAny>;

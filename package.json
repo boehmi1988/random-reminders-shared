@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
+    "test": "vitest --run",
     "ship": "node scripts/ship.js"
   },
   "keywords": [],
@@ -17,7 +18,8 @@
     "zod": "^4.0.5"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.12"
   },
   "private": "true"
 }

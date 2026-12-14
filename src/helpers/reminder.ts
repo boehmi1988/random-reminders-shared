@@ -50,10 +50,30 @@ export const normalizeReminderMinTimeBetween = <T extends Partial<Reminder>>(rem
     };
 }
 
-export const getAverageMinutesBetweenNotifications = (reminder: Partial<Reminder>, utcOffsetMinutes: number, skipToday: boolean) => {
+const UTC_WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+
+/*
+ * Scheduling works on "user-local" dates: a UTC timestamp shifted by the user's utcOffset.
+ * Those dates must only be read and written with the UTC getters/setters, otherwise the
+ * server's own time zone would be applied a second time.
+ */
+
+/** Calendar day (YYYY-MM-DD) of a user-local date. */
+export const getUtcDayKey = (date: Date): string => date.toISOString().slice(0, 10);
+
+/** Weekday key ('mon', 'tue', ...) of a user-local date. */
+export const getUtcWeekdayKey = (date: Date): typeof UTC_WEEKDAY_KEYS[number] => UTC_WEEKDAY_KEYS[date.getUTCDay()];
+
+const getUserLocalDate = (utcOffsetMinutes: number): Date => {
     const currentTimestamp = Math.floor(Date.now() / 1000);
-    const userLocalTimestamp = currentTimestamp + utcOffsetMinutes * 60; // Adjust current timestamp to user's local time
-    const userLocalDate = new Date(userLocalTimestamp * 1000);
+    const userLocalTimestamp = currentTimestamp + utcOffsetMinutes * 60;
+    return new Date(userLocalTimestamp * 1000);
+};
+
+const getUtcMinutesOfDay = (date: Date): number => date.getUTCHours() * 60 + date.getUTCMinutes();
+
+export const getAverageMinutesBetweenNotifications = (reminder: Partial<Reminder>, utcOffsetMinutes: number, skipToday: boolean) => {
+    const userLocalDate = getUserLocalDate(utcOffsetMinutes);
 
     const candidateDaysInInterval = getCandidateDaysInInterval(reminder, utcOffsetMinutes, skipToday);
 
@@ -66,15 +86,14 @@ export const getAverageMinutesBetweenNotifications = (reminder: Partial<Reminder
     const toMinutes = toH * 60 + toM;
     const fromMinutes = fromH * 60 + fromM;
     const availableMinutesPerDay = toMinutes - fromMinutes;
-    const nowMinutes = userLocalDate.getHours() * 60 + userLocalDate.getMinutes();
+    const nowMinutes = getUtcMinutesOfDay(userLocalDate);
     const minimumMinutesLeftToday = 5;
     const nextCandidateDay = candidateDaysInInterval[0];
-    const nextCandidateDayIsToday = nextCandidateDay.toDateString() === userLocalDate.toDateString();
+    const nextCandidateDayIsToday = getUtcDayKey(nextCandidateDay) === getUtcDayKey(userLocalDate);
     let canBeScheduledToday = false;
 
     if (nextCandidateDayIsToday) {
         if (nowMinutes < fromMinutes || (fromMinutes <= nowMinutes && nowMinutes <= toMinutes - minimumMinutesLeftToday)) {
-            console.log('Scheduling can happen today', nowMinutes, fromMinutes, toMinutes, utcOffsetMinutes);
             canBeScheduledToday = true;
         }
     }
@@ -95,21 +114,19 @@ export const getCandidateDaysInInterval = (reminder: Partial<Reminder>, utcOffse
     // for daily interval, we also need to loop over next 8 days to find next allowed weekday as today might not be allowed or already over
     const daysPerInterval = reminder.interval == 'daily' ? 7 : getNumDaysPerInterval(reminder.interval);
     const candidateDays: Date[] = [];
-    const currentTimestamp = Math.floor(Date.now() / 1000);
-    const userLocalTimestamp = currentTimestamp + utcOffsetMinutes * 60; // Adjust current timestamp to user's local time
-    const userLocalDate = new Date(userLocalTimestamp * 1000);
-    const toMinutes = reminder.timeRange.to.split(':').map(Number)[0] * 60 + reminder.timeRange.to.split(':').map(Number)[1];
-    const nowMinutes = userLocalDate.getHours() * 60 + userLocalDate.getMinutes();
+    const userLocalDate = getUserLocalDate(utcOffsetMinutes);
+    const [toHours, toMinutesOfHour] = reminder.timeRange.to.split(':').map(Number);
+    const toMinutes = toHours * 60 + toMinutesOfHour;
+    const nowMinutes = getUtcMinutesOfDay(userLocalDate);
+    const todayKey = getUtcDayKey(userLocalDate);
     let todayIsAllowed = false;
 
     for (let i = 0; i < daysPerInterval + 1; i++) {
         const candidateDay = new Date(userLocalDate);
-        candidateDay.setDate(userLocalDate.getDate() + i);
-        const candidateWeekday = candidateDay.toLocaleString('en-US', {weekday: 'short'}).toLowerCase();
-        // @ts-ignore
-        if (reminder.weekdays.includes(candidateWeekday)) {
+        candidateDay.setUTCDate(userLocalDate.getUTCDate() + i);
+        if (reminder.weekdays.includes(getUtcWeekdayKey(candidateDay))) {
 
-            const dayIsToday = candidateDay.toDateString() === userLocalDate.toDateString();
+            const dayIsToday = getUtcDayKey(candidateDay) === todayKey;
 
             if (dayIsToday && skipToday)
                 continue;
@@ -126,14 +143,11 @@ export const getCandidateDaysInInterval = (reminder: Partial<Reminder>, utcOffse
                 // for daily interval, we only need the next allowed weekday
                 // if today is allowed we take 2 days, otherwise just 1
                 if ((todayIsAllowed && candidateDays.length == 2) || (!todayIsAllowed && candidateDays.length == 1)) {
-                    console.log('Found enough candidate days for daily interval, stopping search.', candidateDays.length);
                     break;
                 }
             }
         }
     }
-
-    console.log("candidateDays", candidateDays);
 
     return candidateDays;
 }
@@ -142,7 +156,6 @@ export const remindersHaveDifferentTimings = (reminder1: Reminder, reminder2: Re
     return reminder1.timesPerInterval !== reminder2.timesPerInterval ||
         reminder1.interval !== reminder2.interval ||
         reminder1.weekdays.join(',') !== reminder2.weekdays.join(',') ||
-        reminder1.timesPerInterval !== reminder2.timesPerInterval ||
         reminder1.minTimeBetween !== reminder2.minTimeBetween ||
         reminder1.timeRange.from !== reminder2.timeRange.from ||
         reminder1.timeRange.to !== reminder2.timeRange.to;
